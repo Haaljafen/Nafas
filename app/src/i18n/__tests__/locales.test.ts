@@ -1,3 +1,8 @@
+import i18next from 'i18next';
+
+import { ADVICE_CODES, LIKELY_SOURCES, READING_LEVELS, REASON_CODES } from '@/api/types';
+import { adviceText, reasonText } from '@/i18n/codes';
+
 import ar from '../../../locales/ar.json';
 import en from '../../../locales/en.json';
 
@@ -32,5 +37,35 @@ describe('locales', () => {
       expect(en.pollution[p]).toBeTruthy();
       expect(ar.pollution[p]).toBeTruthy();
     }
+  });
+
+  it.each([
+    ['reason', REASON_CODES],
+    ['advice', ADVICE_CODES],
+    ['source', LIKELY_SOURCES],
+    ['reading.level', READING_LEVELS],
+  ] as const)('every %s code is translated in both languages', (group, codes) => {
+    const flat = (o: object) => new Set(keys(o));
+    for (const code of codes) {
+      expect(flat(en)).toContain(`${group}.${code}`);
+      expect(flat(ar)).toContain(`${group}.${code}`);
+    }
+  });
+});
+
+describe('reasonText / adviceText', () => {
+  const i18n = i18next.createInstance();
+  beforeAll(() =>
+    i18n.init({ lng: 'ar', resources: { en: { translation: en }, ar: { translation: ar } }, interpolation: { escapeValue: false } }),
+  );
+
+  it('translates a known code', () => {
+    expect(reasonText(i18n.t, { reason_code: 'pm_rising', reason: 'Fine particles are rising fast' })).toBe(ar.reason.pm_rising);
+    expect(adviceText(i18n.t, { advice_code: 'ventilate', advice: 'Open a window' })).toBe(ar.advice.ventilate);
+  });
+
+  it('falls back to the English text for an unknown code', () => {
+    const unknown = { reason_code: 'new_code', reason: 'Something new' } as unknown as Parameters<typeof reasonText>[1];
+    expect(reasonText(i18n.t, unknown)).toBe('Something new');
   });
 });

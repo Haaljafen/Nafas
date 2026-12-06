@@ -4,6 +4,7 @@ Newest first. One line each: date · decision · why. Add a line whenever you se
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-06 | Contract: `reason_code` / `advice_code` (app translates; `reason` / `advice` stay as English fallback), `levels` (good / moderate / high) + `rising` for pm25, voc, co2, optional `likely_source` (null / bakhoor / vape / cooking / perfume) in device-state, event (history: likely_source only). Chip colour follows the level (good green, moderate amber, high red; rising adds ↑ and "· rising"), replacing the design's six words (Good/Normal/OK/Raised/High/Rising) | Agreed by the team: bilingual reasons, levels decided by the API, source word only when known |
 | 2026-12-06 | App: Expo SDK 58 + expo-router + dev client; `EXPO_PUBLIC_USE_MOCK` defaults to true; mock data imported from `contract/api-examples` (Metro watches `../contract`) | One source of truth for app mocks and API shapes; app runs with no backend |
 | 2026-12-06 | Language saved on the phone; switching EN ↔ AR flips `I18nManager` and reloads the app once | React Native applies RTL only after a restart |
 | 2026-12-06 | Fonts: IBM Plex Sans (EN) / IBM Plex Sans Arabic (AR), bundled; Western digits kept in Arabic, as in the design | Matches the design; Android ignores fontWeight on custom fonts, so one family per weight |

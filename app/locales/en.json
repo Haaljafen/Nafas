@@ -22,20 +22,54 @@
     "smell": "Smell or gas",
     "stuffy": "Stuffy room"
   },
+  "source": {
+    "bakhoor": "bakhoor",
+    "vape": "vape",
+    "cooking": "cooking",
+    "perfume": "perfume"
+  },
+  "reason": {
+    "air_clean": "The air is clean.",
+    "co2_high": "CO₂ is high.",
+    "pm_rising": "Fine particles are rising fast.",
+    "pm_high": "Fine particles are high.",
+    "dust_high": "There is a lot of dust in the air.",
+    "gas_high": "Gas or a strong smell is in the air."
+  },
+  "advice": {
+    "none_needed": "Nothing to do right now. Nafas keeps watching.",
+    "ventilate": "Open a window or step out for fresh air.",
+    "leave_room_inhaler": "Leave the room and keep your inhaler ready.",
+    "close_windows": "Close windows and doors, and keep your inhaler close.",
+    "avoid_source": "Move away from the smell and let fresh air in."
+  },
   "reading": {
-    "pm25": { "label": "PM2.5", "unit": "µg/m³" },
-    "pm10": { "label": "PM10", "unit": "µg/m³" },
-    "voc": { "label": "Gas", "unit": "VOC" },
-    "nox": { "label": "NOx", "unit": "index" },
-    "co2": { "label": "CO₂", "unit": "ppm" },
-    "status": {
-      "good": "Good",
-      "normal": "Normal",
-      "ok": "OK",
-      "raised": "Raised",
-      "high": "High",
-      "rising": "Rising"
+    "pm25": {
+      "label": "PM2.5",
+      "unit": "µg/m³"
     },
+    "pm10": {
+      "label": "PM10",
+      "unit": "µg/m³"
+    },
+    "voc": {
+      "label": "Gas",
+      "unit": "VOC"
+    },
+    "nox": {
+      "label": "NOx",
+      "unit": "index"
+    },
+    "co2": {
+      "label": "CO₂",
+      "unit": "ppm"
+    },
+    "level": {
+      "good": "Good",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "rising": "{{level}} · rising",
     "a11y": "{{label}} {{value}} {{unit}}, {{status}}"
   },
   "badge": {

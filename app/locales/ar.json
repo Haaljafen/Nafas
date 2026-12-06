@@ -22,20 +22,54 @@
     "smell": "رائحة أو غاز",
     "stuffy": "هواء مكتوم"
   },
+  "source": {
+    "bakhoor": "بخور",
+    "vape": "سيجارة إلكترونية",
+    "cooking": "طبخ",
+    "perfume": "عطر"
+  },
+  "reason": {
+    "air_clean": "الهواء نقي.",
+    "co2_high": "ثاني أكسيد الكربون مرتفع.",
+    "pm_rising": "الجسيمات الدقيقة ترتفع بسرعة.",
+    "pm_high": "الجسيمات الدقيقة مرتفعة.",
+    "dust_high": "في الهواء غبار كثير.",
+    "gas_high": "في الهواء غاز أو رائحة قوية."
+  },
+  "advice": {
+    "none_needed": "لا حاجة لأي إجراء الآن. نَفَس يراقب عنك.",
+    "ventilate": "افتح نافذة أو اخرج لتستنشق هواءً نقيًا.",
+    "leave_room_inhaler": "غادر الغرفة وأبقِ بخّاخك جاهزًا.",
+    "close_windows": "أغلق النوافذ والأبواب، وأبقِ بخّاخك قريبًا.",
+    "avoid_source": "ابتعد عن مصدر الرائحة وأدخل هواءً نقيًا."
+  },
   "reading": {
-    "pm25": { "label": "PM2.5", "unit": "µg/m³" },
-    "pm10": { "label": "PM10", "unit": "µg/m³" },
-    "voc": { "label": "غاز", "unit": "VOC" },
-    "nox": { "label": "NOx", "unit": "مؤشر" },
-    "co2": { "label": "CO₂", "unit": "ppm" },
-    "status": {
-      "good": "جيد",
-      "normal": "طبيعي",
-      "ok": "مقبول",
-      "raised": "مرتفع",
-      "high": "مرتفع",
-      "rising": "يرتفع"
+    "pm25": {
+      "label": "PM2.5",
+      "unit": "µg/m³"
     },
+    "pm10": {
+      "label": "PM10",
+      "unit": "µg/m³"
+    },
+    "voc": {
+      "label": "غاز",
+      "unit": "VOC"
+    },
+    "nox": {
+      "label": "NOx",
+      "unit": "مؤشر"
+    },
+    "co2": {
+      "label": "CO₂",
+      "unit": "ppm"
+    },
+    "level": {
+      "good": "جيد",
+      "moderate": "متوسط",
+      "high": "مرتفع"
+    },
+    "rising": "{{level}} · يرتفع",
     "a11y": "{{label}} {{value}} {{unit}}، {{status}}"
   },
   "badge": {

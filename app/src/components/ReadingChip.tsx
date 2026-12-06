@@ -1,28 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { View, type ViewStyle } from 'react-native';
 
-import type { ReadingKey } from '@/api/types';
+import type { ReadingKey, ReadingLevel } from '@/api/types';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
 
-export type ReadingStatus = 'good' | 'normal' | 'ok' | 'raised' | 'high' | 'rising';
-
-type Tone = 'ok' | 'warn' | 'danger';
-const TONE: Record<ReadingStatus, Tone> = {
-  good: 'ok',
-  normal: 'ok',
-  ok: 'ok',
-  raised: 'warn',
-  high: 'warn',
-  rising: 'danger',
-};
-// The status word is always shown, so colour is never the only signal.
-const TONE_STYLE: Record<Tone, { border: string; borderWidth: number; dot: string; text: string }> = {
-  ok: { border: colors.line, borderWidth: 1, dot: decisionColors.Stay.accent, text: decisionColors.Stay.text },
-  warn: { border: decisionColors.Careful.accent, borderWidth: 2, dot: decisionColors.Careful.accent, text: decisionColors.Careful.text },
-  danger: { border: decisionColors.Leave.accent, borderWidth: 2, dot: decisionColors.Leave.accent, text: decisionColors.Leave.text },
+type Tone = { border: string; borderWidth: number; dot: string; text: string };
+// Tone follows the level: good = green, moderate = amber, high = red.
+// The level word is always shown, so colour is never the only signal.
+const LEVEL_TONE: Record<ReadingLevel, Tone> = {
+  good: { border: colors.line, borderWidth: 1, dot: decisionColors.Stay.accent, text: decisionColors.Stay.text },
+  moderate: { border: decisionColors.Careful.accent, borderWidth: 2, dot: decisionColors.Careful.accent, text: decisionColors.Careful.text },
+  high: { border: decisionColors.Leave.accent, borderWidth: 2, dot: decisionColors.Leave.accent, text: decisionColors.Leave.text },
 };
 
 const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
@@ -30,16 +21,19 @@ const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }
 type Props = {
   reading: ReadingKey;
   value: number;
-  status: ReadingStatus;
+  level: ReadingLevel;
+  /** Rising adds an up arrow and "· rising" to the level word. */
+  rising?: boolean;
   style?: ViewStyle;
 };
 
-export function ReadingChip({ reading, value, status, style }: Props) {
+export function ReadingChip({ reading, value, level, rising = false, style }: Props) {
   const { t } = useTranslation();
-  const tone = TONE_STYLE[TONE[status]];
+  const tone = LEVEL_TONE[level];
   const label = t(`reading.${reading}.label`);
   const unit = t(`reading.${reading}.unit`);
-  const statusText = t(`reading.status.${status}`);
+  const levelText = t(`reading.level.${level}`);
+  const statusText = rising ? t('reading.rising', { level: levelText }) : levelText;
   // The design keeps Western digits in Arabic too.
   const formatted = numberFormat.format(value);
 
@@ -73,7 +67,7 @@ export function ReadingChip({ reading, value, status, style }: Props) {
         </Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-        {status === 'rising' ? (
+        {rising ? (
           <Icon name="arrowUp" size={14} color={tone.text} strokeWidth={2.6} />
         ) : (
           <View style={{ width: 8, height: 8, borderRadius: radius.pill, backgroundColor: tone.dot }} />

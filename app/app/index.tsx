@@ -7,9 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { DECISIONS, type DeviceState, getDeviceState, POLLUTION_CLASSES } from '@/api';
+import { DECISIONS, type DeviceState, getDeviceState, LEVELED_READINGS, POLLUTION_CLASSES } from '@/api';
 import { Button, DecisionCard, Icon, PollutionIcon, ReadingChip, SimulatedBadge, Text } from '@/components';
 import { LANGUAGES, setLanguage } from '@/i18n';
+import { adviceText, reasonText } from '@/i18n/codes';
 import { colors, radius, shadows, spacing } from '@/theme';
 
 const PREVIEW_TYPE = { Stay: 'clean', Careful: 'stuffy', Leave: 'smoke' } as const;
@@ -99,7 +100,28 @@ export default function ComponentPreview() {
         {state ? (
           <Section title={t('preview.liveData')}>
             {state.simulated ? <SimulatedBadge /> : null}
-            <DecisionCard decision={state.decision} type={state.type} confidence={state.confidence} />
+            <DecisionCard
+              decision={state.decision}
+              type={state.type}
+              likelySource={state.likely_source}
+              confidence={state.confidence}
+            />
+            <Text variant="reason">{reasonText(t, state)}</Text>
+            <Text variant="body" weight="medium">
+              {adviceText(t, state)}
+            </Text>
+            <View style={{ flexDirection: 'row', gap: spacing.ml }}>
+              {LEVELED_READINGS.map((r) => (
+                <ReadingChip
+                  key={r}
+                  reading={r}
+                  value={state.readings[r]}
+                  level={state.levels[r]}
+                  rising={state.rising[r]}
+                  style={{ flex: 1 }}
+                />
+              ))}
+            </View>
           </Section>
         ) : null}
 
@@ -124,9 +146,9 @@ export default function ComponentPreview() {
 
         <Section title={t('preview.readingChips')}>
           <View style={{ flexDirection: 'row', gap: spacing.ml }}>
-            <ReadingChip reading="pm25" value={6} status="good" style={{ flex: 1 }} />
-            <ReadingChip reading="co2" value={1240} status="high" style={{ flex: 1 }} />
-            <ReadingChip reading="pm25" value={96} status="rising" style={{ flex: 1 }} />
+            <ReadingChip reading="pm25" value={6} level="good" style={{ flex: 1 }} />
+            <ReadingChip reading="co2" value={1240} level="moderate" style={{ flex: 1 }} />
+            <ReadingChip reading="pm25" value={96} level="high" rising style={{ flex: 1 }} />
           </View>
         </Section>
 

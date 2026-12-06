@@ -15,8 +15,20 @@ Conventions:
 - Times are ISO 8601 with the device's offset (`+03:00`); dates are the device's local day.
 - `decision` is exactly `Stay`, `Careful` or `Leave`; `type` is exactly `clean`, `dust`, `smoke`, `smell` or `stuffy`.
 - `confidence` is 0–1 (the app shows a percentage).
+- `reason_code` / `advice_code`: the app shows the translation from `app/locales/{en,ar}.json`. `reason` / `advice` are the English fallback for a code the app doesn't know yet. Add a new code to both locale files and `app/src/api/types.ts` first.
+- `levels` (`good` | `moderate` | `high`) and `rising` (true / false) for `pm25`, `voc`, `co2`: decided by the API, shown on the reading chips.
+- `likely_source`: `null` | `bakhoor` | `vape` | `cooking` | `perfume`. The app adds it after the pollution type ("Smoke or mist · bakhoor") only when it is not null.
 - `answer.label` is what the user picked in "What do you see or smell?": a pollution class (`Nothing` → `clean`) or `unsure` (`Not sure`, not used for training).
 - Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts.
 - Anything from the simulator has `simulated: true`. Phone numbers and emails here are fake.
+
+| Reason code | English | | Advice code | English |
+|---|---|---|---|---|
+| `air_clean` | The air is clean. | | `none_needed` | Nothing to do right now. Nafas keeps watching. |
+| `co2_high` | CO₂ is high. | | `ventilate` | Open a window or step out for fresh air. |
+| `pm_rising` | Fine particles are rising fast. | | `leave_room_inhaler` | Leave the room and keep your inhaler ready. |
+| `pm_high` | Fine particles are high. | | `close_windows` | Close windows and doors, and keep your inhaler close. |
+| `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
+| `gas_high` | Gas or a strong smell is in the air. | | | |
 
 Still to add, when those screens are built: `POST /devices` (add device), `POST /devices/{id}/answers` (the sheet), `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `PUT /me/profile`, `GET /live/{token}` (live-link page).

@@ -11,6 +11,29 @@ export type Decision = (typeof DECISIONS)[number];
 export const POLLUTION_CLASSES = ['clean', 'dust', 'smoke', 'smell', 'stuffy'] as const;
 export type PollutionClass = (typeof POLLUTION_CLASSES)[number];
 
+/** Optional extra word after the pollution type ("Smoke or mist · bakhoor"). null = unknown, show nothing. */
+export const LIKELY_SOURCES = ['bakhoor', 'vape', 'cooking', 'perfume'] as const;
+export type LikelySource = (typeof LIKELY_SOURCES)[number];
+
+/**
+ * Why the decision was made. The app shows t(`reason.${code}`); `reason` (English) is the
+ * fallback for a code the app doesn't know yet. Add a new code to en.json and ar.json first.
+ */
+export const REASON_CODES = ['air_clean', 'co2_high', 'pm_rising', 'pm_high', 'dust_high', 'gas_high'] as const;
+export type ReasonCode = (typeof REASON_CODES)[number];
+
+/** What to do. Same rules as ReasonCode, with t(`advice.${code}`). */
+export const ADVICE_CODES = ['none_needed', 'ventilate', 'leave_room_inhaler', 'close_windows', 'avoid_source'] as const;
+export type AdviceCode = (typeof ADVICE_CODES)[number];
+
+/** Level of one reading, set by the API. */
+export const READING_LEVELS = ['good', 'moderate', 'high'] as const;
+export type ReadingLevel = (typeof READING_LEVELS)[number];
+
+/** The readings that get a level (the three chips on Home). */
+export const LEVELED_READINGS = ['pm25', 'voc', 'co2'] as const;
+export type LeveledReading = (typeof LEVELED_READINGS)[number];
+
 /** What the user answers in "What do you see or smell?". "Nothing" = clean; "Not sure" = unsure (not used as a training label). */
 export type AnswerLabel = PollutionClass | 'unsure';
 
@@ -22,6 +45,21 @@ export interface Readings {
   co2: number; // ppm
 }
 export type ReadingKey = keyof Readings;
+
+/** Shared by the live state and an event: why, what to do, and how each reading looks. */
+export interface Assessment {
+  decision: Decision;
+  type: PollutionClass;
+  likely_source: LikelySource | null;
+  confidence: number; // 0–1
+  reason_code: ReasonCode;
+  reason: string; // English fallback
+  advice_code: AdviceCode;
+  advice: string; // English fallback
+  readings: Readings;
+  levels: Record<LeveledReading, ReadingLevel>;
+  rising: Record<LeveledReading, boolean>;
+}
 
 export interface DeviceRef {
   id: string;
@@ -35,13 +73,7 @@ export interface UserAnswer {
 }
 
 /** GET /devices/{id}/state — device-state.json */
-export interface DeviceState {
-  decision: Decision;
-  type: PollutionClass;
-  confidence: number; // 0–1
-  reason: string;
-  advice: string;
-  readings: Readings;
+export interface DeviceState extends Assessment {
   device: DeviceRef & { online: boolean };
   model_version: string;
   simulated: boolean;
@@ -54,6 +86,7 @@ export interface HistoryEvent {
   started_at: string; // ISO 8601
   decision: Decision;
   type: PollutionClass;
+  likely_source: LikelySource | null;
   confidence: number;
   answer: UserAnswer | null;
   simulated: boolean;
@@ -72,16 +105,10 @@ export interface History {
 }
 
 /** GET /events/{id} — event.json */
-export interface EventDetail {
+export interface EventDetail extends Assessment {
   id: string;
   device: DeviceRef;
   started_at: string;
-  decision: Decision;
-  type: PollutionClass;
-  confidence: number;
-  reason: string;
-  advice: string;
-  readings: Readings;
   answer: UserAnswer | null;
   /** "Was this right?": null until the user answers. */
   user_confirmed: boolean | null;

@@ -3,7 +3,15 @@ import path from 'path';
 
 import * as api from '@/api';
 import { apiConfig } from '@/api/config';
-import { DECISIONS, POLLUTION_CLASSES } from '@/api/types';
+import {
+  ADVICE_CODES,
+  DECISIONS,
+  LEVELED_READINGS,
+  LIKELY_SOURCES,
+  POLLUTION_CLASSES,
+  READING_LEVELS,
+  REASON_CODES,
+} from '@/api/types';
 
 // EXPO_PUBLIC_* values are inlined at build time (also under Jest), so tests switch modes via apiConfig().
 jest.mock('@/api/config', () => ({ apiConfig: jest.fn() }));
@@ -109,5 +117,34 @@ describe('contract examples use the agreed values', () => {
     readExample('contacts.json').contacts.forEach((c: { status: string }) =>
       expect(['confirmed', 'pending']).toContain(c.status),
     );
+  });
+
+  it.each([
+    ['device-state.json', state],
+    ['event.json', event],
+  ])('%s has known reason/advice codes with English fallbacks', (_file, a) => {
+    expect(REASON_CODES).toContain(a.reason_code);
+    expect(ADVICE_CODES).toContain(a.advice_code);
+    expect(typeof a.reason).toBe('string');
+    expect(typeof a.advice).toBe('string');
+  });
+
+  it.each([
+    ['device-state.json', state],
+    ['event.json', event],
+  ])('%s has a level and rising flag for pm25, voc and co2', (_file, a) => {
+    expect(Object.keys(a.levels).sort()).toEqual([...LEVELED_READINGS].sort());
+    expect(Object.keys(a.rising).sort()).toEqual([...LEVELED_READINGS].sort());
+    for (const r of LEVELED_READINGS) {
+      expect(READING_LEVELS).toContain(a.levels[r]);
+      expect(typeof a.rising[r]).toBe('boolean');
+    }
+  });
+
+  it('likely_source is null or a known source', () => {
+    for (const x of [state, event, ...history.events]) {
+      expect('likely_source' in x).toBe(true);
+      if (x.likely_source !== null) expect(LIKELY_SOURCES).toContain(x.likely_source);
+    }
   });
 });

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import type { Decision, PollutionClass } from '@/api/types';
+import type { Decision, LikelySource, PollutionClass } from '@/api/types';
 import { decisionColors, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
@@ -15,18 +15,20 @@ type Props = {
   type: PollutionClass;
   /** 0–1 */
   confidence: number;
-  /** Extra words after the pollution type, e.g. "bakhoor" → "Smoke or mist · bakhoor". */
-  detail?: string;
+  /** Shown after the type ("Smoke or mist · bakhoor") only when not null. */
+  likelySource?: LikelySource | null;
   /** "large" = Home (76 pt word); "compact" = component sheet / smaller places (56 pt). */
   size?: 'large' | 'compact';
 };
 
-export function DecisionCard({ decision, type, confidence, detail, size = 'large' }: Props) {
+export function DecisionCard({ decision, type, confidence, likelySource = null, size = 'large' }: Props) {
   const { t } = useTranslation();
   const c = decisionColors[decision];
   const large = size === 'large';
   const percent = Math.round(Math.min(Math.max(confidence, 0), 1) * 100);
-  const typeText = detail ? `${t(`pollution.${type}`)} · ${detail}` : t(`pollution.${type}`);
+  const typeText = likelySource
+    ? `${t(`pollution.${type}`)} · ${t(`source.${likelySource}`)}`
+    : t(`pollution.${type}`);
 
   return (
     <View
