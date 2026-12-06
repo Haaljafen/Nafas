@@ -1,0 +1,41 @@
+# Local stand-ins for Huawei Cloud services. Start with: docker compose up -d
+services:
+  mysql:                      # stand-in for RDS for MySQL
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DB:-nafas}
+      MYSQL_USER: ${MYSQL_USER:-nafas}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-me-root}
+    ports: ["3306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 5
+
+  redis:                      # stand-in for DCS for Redis
+    image: redis:7
+    ports: ["6379:6379"]
+
+  mosquitto:                  # stand-in for IoTDA (MQTT only)
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  minio:                      # stand-in for OBS
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${OBS_ACCESS_KEY:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${OBS_SECRET_KEY:-minioadmin}
+    ports: ["9000:9000", "9001:9001"]
+    volumes:
+      - minio-data:/data
+
+volumes:
+  mysql-data:
+  minio-data:

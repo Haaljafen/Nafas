@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Haaljafen/Nafas/contract/payload.schema.json",
+  "title": "Nafas device report (IoTDA property report)",
+  "description": "DRAFT v0.1 - to be agreed by the team (issue: payload contract). One 60-second summary sent by the device or the simulator to IoTDA topic $oc/devices/{device_id}/sys/properties/report.",
+  "type": "object",
+  "required": ["services"],
+  "properties": {
+    "services": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["service_id", "properties"],
+        "properties": {
+          "service_id": { "const": "Air" },
+          "event_time": {
+            "type": "string",
+            "description": "Optional. UTC time of the summary, IoTDA format yyyyMMddTHHmmssZ, e.g. 20261207T081500Z."
+          },
+          "properties": {
+            "type": "object",
+            "required": ["pm25", "pm10", "pm25_rise", "voc", "voc_rise", "nox", "co2", "rh", "temp", "event", "simulated"],
+            "additionalProperties": false,
+            "properties": {
+              "pm25":      { "type": "number", "minimum": 0, "description": "PM2.5 in ug/m3, humidity-corrected, 60 s average (PMSA003)" },
+              "pm10":      { "type": "number", "minimum": 0, "description": "PM10 in ug/m3, 60 s average (PMSA003)" },
+              "pm25_rise": { "type": "number", "description": "Change in PM2.5 over the 60 s window, ug/m3 per minute" },
+              "voc":       { "type": "number", "minimum": 0, "maximum": 500, "description": "SGP41 VOC index (100 = normal)" },
+              "voc_rise":  { "type": "number", "description": "Change in VOC index over the 60 s window" },
+              "nox":       { "type": "number", "minimum": 0, "maximum": 500, "description": "SGP41 NOx index (1 = normal)" },
+              "co2":       { "type": "number", "minimum": 0, "description": "CO2 in ppm (SCD40)" },
+              "rh":        { "type": "number", "minimum": 0, "maximum": 100, "description": "Relative humidity % (SCD40)" },
+              "temp":      { "type": "number", "description": "Temperature in deg C (SCD40)" },
+              "event":     { "type": "string", "enum": ["none", "sos"], "description": "sos = long press on the device button" },
+              "simulated": { "type": "boolean", "description": "true for anything produced by simulator/ - must never be dropped" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "services": [
+        {
+          "service_id": "Air",
+          "event_time": "20261207T081500Z",
+          "properties": {
+            "pm25": 48, "pm10": 60, "pm25_rise": 30,
+            "voc": 312, "voc_rise": 120, "nox": 5,
+            "co2": 850, "rh": 62, "temp": 27,
+            "event": "none", "simulated": true
+          }
+        }
+      ]
+    }
+  ]
+}
