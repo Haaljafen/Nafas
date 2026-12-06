@@ -46,7 +46,10 @@ CREATE TABLE IF NOT EXISTS events (
   type          ENUM('clean','dust','smoke','smell','stuffy') NOT NULL,
   confidence    FLOAT NOT NULL,
   decision      ENUM('Stay','Careful','Leave') NOT NULL,
-  reason        VARCHAR(255),
+  reason        VARCHAR(255),               -- English fallback
+  reason_code   VARCHAR(64),                -- app translates (contract/api-examples/README.md)
+  advice_code   VARCHAR(64),
+  likely_source ENUM('bakhoor','vape','cooking','perfume') NULL,
   model_version VARCHAR(64) NOT NULL,
   simulated     BOOLEAN NOT NULL,
   INDEX idx_events_device_ts (device_id, ts),

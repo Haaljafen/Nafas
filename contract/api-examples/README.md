@@ -17,6 +17,13 @@ Conventions:
 - `confidence` is 0–1 (the app shows a percentage).
 - `reason_code` / `advice_code`: the app shows the translation from `app/locales/{en,ar}.json`. `reason` / `advice` are the English fallback for a code the app doesn't know yet. Add a new code to both locale files and `app/src/api/types.ts` first.
 - `levels` (`good` | `moderate` | `high`) and `rising` (true / false) for `pm25`, `voc`, `co2`: decided by the API, shown on the reading chips.
+  Thresholds (the API applies them; the app only displays the result):
+
+  | Reading | good | moderate | high |
+  |---|---|---|---|
+  | `co2` (ppm) | < 1000 | 1000–1500 | > 1500 |
+  | `pm25` (µg/m³) | ≤ 35 | > 35 and ≤ 75 (36–75) | > 75 |
+  | `voc` (index) | ≤ 150 | > 150 and ≤ 250 (151–250) | > 250 |
 - `likely_source`: `null` | `bakhoor` | `vape` | `cooking` | `perfume`. The app adds it after the pollution type ("Smoke or mist · bakhoor") only when it is not null.
 - `answer.label` is what the user picked in "What do you see or smell?": a pollution class (`Nothing` → `clean`) or `unsure` (`Not sure`, not used for training).
 - Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts.

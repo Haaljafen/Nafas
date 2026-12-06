@@ -147,4 +147,18 @@ describe('contract examples use the agreed values', () => {
       if (x.likely_source !== null) expect(LIKELY_SOURCES).toContain(x.likely_source);
     }
   });
+
+  // Thresholds from contract/api-examples/README.md. The API sets levels; this keeps the examples honest.
+  const expectedLevel: Record<'pm25' | 'voc' | 'co2', (v: number) => string> = {
+    co2: (v) => (v < 1000 ? 'good' : v <= 1500 ? 'moderate' : 'high'),
+    pm25: (v) => (v <= 35 ? 'good' : v <= 75 ? 'moderate' : 'high'),
+    voc: (v) => (v <= 150 ? 'good' : v <= 250 ? 'moderate' : 'high'),
+  };
+
+  it.each([
+    ['device-state.json', state],
+    ['event.json', event],
+  ])('%s levels match the thresholds', (_file, a) => {
+    for (const r of LEVELED_READINGS) expect(a.levels[r]).toBe(expectedLevel[r](a.readings[r]));
+  });
 });
