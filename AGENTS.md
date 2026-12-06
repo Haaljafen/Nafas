@@ -24,8 +24,8 @@ IoTDA  ──HTTP push──►  Nafas API on ECS (FastAPI, Docker)
                           ├─ decide: Stay / Careful / Leave
                           ├─ Redis (DCS): live state per device
                           ├─ MySQL (RDS): history, events, labels, users, contacts
-                          └─ alerts: Push Kit → SMN email → Message & SMS
-React Native app  ◄── polls /devices/{id}/state every 3 s, push when closed
+                          └─ alerts: in-app (open app) → SMN email → Message & SMS; push optional later
+React Native app  ◄── polls /devices/{id}/state every 3 s while open (iPhone first)
 Web pages (live link for contacts, /demo for judges) served by the API
 ```
 
@@ -41,7 +41,7 @@ We develop against local stand-ins and switch to Huawei Cloud by changing `.env`
 | DCS for Redis | `redis:7` |
 | OBS | local folder `DATA_DIR` (./data); ModelArts jobs map OBS to local paths |
 | ModelArts | `python ml/train.py` locally, same script |
-| Push Kit / SMN / SMS | `send_alert()` logs to console |
+| SMN / SMS (push optional later) | `send_alert()` logs to console |
 
 Rules that keep the switch cheap:
 1. Every host, port, key and password comes from environment variables (see `.env.example`). Never hard-code them.
@@ -73,8 +73,9 @@ Changing it needs agreement from all three team members, and a note in `docs/dec
 - API: Python 3.11, FastAPI, SQLAlchemy (MySQL), redis-py, pydantic. Runs in Docker.
 - ML: scikit-learn `DecisionTreeClassifier(max_depth=6, class_weight="balanced")`, rule baseline first.
   Evaluation holds out whole test sessions (never random rows). Target ≥ 85% per class.
-- App: React Native with Expo **dev build** (not Expo Go), i18next. For the competition we ship an **Android APK** only.
-  **Optional, later:** publishing to Google Play / Huawei AppGallery, and any iPhone build or App Store release (needs a paid Apple Developer account). Don't spend competition time on these; keep the code cross-platform so they stay possible.
+- App: React Native with Expo **dev build** (not Expo Go), i18next. **iPhone first** (the whole team uses iPhones): develop on the iOS simulator; demo at the national round on a real iPhone installed from Xcode with a free personal Apple ID (the install expires after 7 days, so reinstall within 7 days of the demo).
+  Alerts show loudly while the app is open; contacts still get SMS/email from the server.
+  **Optional, later:** closed-app push (paid Apple Developer account / APNs; Huawei Push Kit only if we add Android), an Android APK (decide after nationals), store publishing. Keep the code cross-platform so these stay possible.
 - Targets: event → alert ≤ 60 s; API processing < 500 ms per reading.
 
 ## Repo layout

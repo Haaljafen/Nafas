@@ -1,14 +1,14 @@
 # app/ — Nafas mobile app
 
-React Native with Expo **dev build** (Huawei Push Kit needs native code, so not Expo Go). TypeScript.
+React Native with Expo **dev build** (not Expo Go, so native modules such as push can be added later without changing the workflow). TypeScript.
 
-**Scope:** for the competition we build and share an **Android APK** only. Optional, later: Google Play / AppGallery publishing, iPhone build, App Store release. Keep code cross-platform (no Android-only APIs without an iOS fallback), but don't set up iOS signing, store listings or store builds now.
+**Scope: iPhone first.** The team uses iPhones. Develop on the iOS simulator; demo at the national round on a real iPhone installed from Xcode with a free personal Apple ID (the install expires after 7 days: reinstall within 7 days of the demo). Alerts show loudly while the app is open; contacts still get SMS/email from the server. Optional, later: closed-app push (paid Apple Developer account / APNs; Huawei Push Kit only if we add Android), Android APK (decide after nationals), store publishing. Keep code cross-platform (no iOS-only or Android-only APIs without a fallback).
 
 ## Rules
 - All text through i18next: `locales/en.json` and `locales/ar.json`. Arabic is RTL; test every screen in both.
 - Decisions shown exactly as Stay / Careful / Leave (Arabic in `ar.json`), each with a colour (green / amber / red), the reason and what to do.
 - Show a clear "Simulated" badge whenever the state comes from a simulated device.
-- Live state: poll `GET /devices/{id}/state` every 3 s while the screen is open; Push Kit when the app is closed.
+- Live state: poll `GET /devices/{id}/state` every 3 s while the screen is open. Serious alerts show loudly in the app while it is open; closed-app push is optional, later.
 - API base URL from config (`EXPO_PUBLIC_API_BASE_URL`), never hard-coded.
 - The SOS screen offers a one-tap call to 999; the app never dials by itself.
 - Accessibility: large text for the decision, colour is never the only signal.

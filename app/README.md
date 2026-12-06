@@ -10,16 +10,27 @@ npm install
 cp .env.example .env          # EXPO_PUBLIC_USE_MOCK=true: runs without the backend
 ```
 
-You need Android Studio (SDK + an emulator) or an Android phone with USB debugging, and JDK 17.
+You need a Mac with Xcode (from the App Store) and its iOS simulator.
 
-## Run (Android dev build)
+## Run (iOS simulator, dev build)
 
 ```bash
-npm run android               # builds and installs the dev client, then starts Metro
+npm run ios                   # builds and installs the dev client on the simulator, then starts Metro
 npm start                     # later runs: only start Metro, open the installed Nafas dev app
 ```
 
-`npm run android` creates the native `android/` folder (git-ignored) on first run. After adding a package with native code, or changing `app.json` plugins, run `npm run prebuild` and `npm run android` again.
+`npm run ios` creates the native `ios/` folder (git-ignored) on first run. After adding a package with native code, or changing `app.json` plugins, run `npm run prebuild` and `npm run ios` again.
+
+## Real iPhone (national demo)
+
+Free personal Apple ID, no paid developer account:
+
+1. Xcode → Settings → Accounts: add your Apple ID.
+2. Connect the iPhone by cable; on the iPhone turn on Settings → Privacy & Security → Developer Mode.
+3. `npx expo run:ios --device` and pick the iPhone. If signing fails, open `ios/*.xcworkspace`, select the Nafas target → Signing & Capabilities → Team: your personal team, then run again.
+4. First launch: on the iPhone, Settings → General → VPN & Device Management → trust your Apple ID.
+
+A free-account install stops opening after **7 days**: reinstall within 7 days of the demo.
 
 ## Checks (run before pushing)
 
@@ -34,7 +45,7 @@ npm run check                 # both
 | Variable | Meaning |
 |---|---|
 | `EXPO_PUBLIC_USE_MOCK` | `true` (default): `src/api/` returns `contract/api-examples/*.json`. `false`: calls the API |
-| `EXPO_PUBLIC_API_BASE_URL` | Nafas API, e.g. `http://10.0.2.2:8000` from the Android emulator |
+| `EXPO_PUBLIC_API_BASE_URL` | Nafas API: `http://localhost:8000` from the iOS simulator; your laptop's LAN IP from a real iPhone |
 
 `EXPO_PUBLIC_*` values are built into the app. Never put secrets in them. Restart Metro after changing `.env`.
 
@@ -58,6 +69,6 @@ src/i18n/         i18next setup, language saving, RTL switch
 
 `setLanguage('ar' | 'en')` from `src/i18n` saves the choice and switches the layout direction. React Native applies a direction change only after a restart, so the app reloads itself once when switching between English and Arabic.
 
-## Building the APK (later)
+## Later (optional)
 
-Use EAS Build (`eas build -p android --profile preview`) or `npx expo run:android --variant release`. We share an APK only for the competition; store publishing and iPhone builds are optional and later.
+Closed-app push (needs a paid Apple Developer account / APNs), an Android APK (`npx expo run:android`, decide after nationals) and store publishing. Keep the code cross-platform so these stay possible.

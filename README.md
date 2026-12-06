@@ -63,7 +63,7 @@ People with asthma, allergies, or heart or lung conditions, older adults, pregna
 | `ml/` | Features, rules, training, evaluation |
 | `api/` | FastAPI API, decision engine, alerts |
 | `web/` | Live link page, judges' demo page |
-| `app/` | React Native app (Arabic + English); competition = Android APK, stores and iPhone optional later |
+| `app/` | React Native app (Arabic + English); iPhone first (iOS simulator, real iPhone for the national demo); push, Android and stores optional later |
 | `infra/` | DB schema, local broker, Huawei Cloud provisioning skill |
 | `firmware/` | ESP32-C3 code (after hardware arrives) |
 | `docs/` | Plan, decisions, evidence for judges, metrics |
