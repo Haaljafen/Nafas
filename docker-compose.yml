@@ -1,4 +1,5 @@
 # Local stand-ins for Huawei Cloud services. Start with: docker compose up -d
+# OBS has no container: locally, files go in the DATA_DIR folder (see .env.example).
 services:
   mysql:                      # stand-in for RDS for MySQL
     image: mysql:8.0
@@ -26,16 +27,5 @@ services:
     volumes:
       - ./infra/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
 
-  minio:                      # stand-in for OBS
-    image: minio/minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${OBS_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${OBS_SECRET_KEY:-minioadmin}
-    ports: ["9000:9000", "9001:9001"]
-    volumes:
-      - minio-data:/data
-
 volumes:
   mysql-data:
-  minio-data:

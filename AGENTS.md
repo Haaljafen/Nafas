@@ -39,7 +39,7 @@ We develop against local stand-ins and switch to Huawei Cloud by changing `.env`
 | ECS | your laptop |
 | RDS for MySQL | `mysql:8.0` |
 | DCS for Redis | `redis:7` |
-| OBS | MinIO (S3-compatible) |
+| OBS | local folder `DATA_DIR` (./data); ModelArts jobs map OBS to local paths |
 | ModelArts | `python ml/train.py` locally, same script |
 | Push Kit / SMN / SMS | `send_alert()` logs to console |
 
@@ -104,7 +104,7 @@ docs/        plan, decisions, evidence log, metrics
 ```bash
 source .venv/bin/activate       # always use the project venv (Python 3.11), never system python3
 cp .env.example .env            # first time only
-docker compose up -d            # MySQL, Redis, Mosquitto, MinIO
+docker compose up -d            # MySQL, Redis, Mosquitto
 docker compose ps               # check they are healthy
 pytest                          # run all Python tests (api/, ml/, simulator/)
 ```

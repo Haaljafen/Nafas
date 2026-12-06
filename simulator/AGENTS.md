@@ -9,4 +9,4 @@ Python 3.11, numpy, paho-mqtt.
 - `virtual_device.py --device nafas-sim-01 --scenario bakhoor_living_room`: publishes summaries to `$oc/devices/{id}/sys/properties/report` on `MQTT_HOST` (Mosquitto locally, IoTDA in the cloud). SOS = `"event": "sos"`.
 - Scenarios in `scenarios/` as small YAML/JSON timelines: `bakhoor_living_room`, `stuffy_classroom`, `vape_cafe`, `dust_storm`, `clean_day`.
 - `--fast` mode (e.g. 1 summary per second) for demos and tests.
-- Labelled CSV output for training goes to MinIO/OBS, never into git.
+- Labelled CSV output for training goes to `DATA_DIR` locally (OBS in the cloud), never into git.

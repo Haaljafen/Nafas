@@ -45,7 +45,7 @@ People with asthma, allergies, or heart or lung conditions, older adults, pregna
 3. **Run the local stack** (stand-ins for Huawei Cloud until the account is ready):
    ```bash
    cp .env.example .env
-   docker compose up -d        # MySQL, Redis, Mosquitto (MQTT), MinIO (object storage)
+   docker compose up -d        # MySQL, Redis, Mosquitto
    ```
 4. **Python 3.11 environment** (once per laptop):
    ```bash

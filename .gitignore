@@ -11,7 +11,7 @@ venv/
 .pytest_cache/
 *.egg-info/
 
-# data and models (keep in OBS / MinIO, not git)
+# data and models (keep in DATA_DIR locally / OBS in the cloud, not git)
 data/
 *.joblib
 *.pkl
