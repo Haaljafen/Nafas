@@ -99,6 +99,7 @@ docs/        plan, decisions, evidence log, metrics
 ## Commands
 
 ```bash
+source .venv/bin/activate       # always use the project venv (Python 3.11), never system python3
 cp .env.example .env            # first time only
 docker compose up -d            # MySQL, Redis, Mosquitto, MinIO
 docker compose ps               # check they are healthy
