@@ -90,7 +90,7 @@ docs/        plan, decisions, evidence log, metrics
 
 ## How we work
 
-- Tasks live on the GitHub Project **Nafas Board** as issues. Take one, assign yourself, move it to In Progress.
+- Tasks live on the GitHub Project **Nafas Board** as issues. No fixed roles: anyone takes any task whose "Blocked by" issues are closed. Assign yourself, move it to In Progress.
 - Push to `main` directly or via a short branch you merge yourself. No review step; **CI tests are the gate** — don't push red.
 - Close the issue from the commit: `Closes #12`.
 - Commit messages: `area: what changed` (e.g. `api: add decision engine`, `app: home status card`).

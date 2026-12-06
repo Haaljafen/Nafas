@@ -1,6 +1,6 @@
 # ml/ — features, rules and the pollution-type model
 
-Owner: Mariam. Python 3.11, scikit-learn, pandas, joblib.
+Python 3.11, scikit-learn, pandas, joblib.
 
 ## Rules
 - `features.py`: one function `features(summary: dict) -> dict` with keys `pm25, pm25_rise, fine_ratio, voc_rise, nox, co2`. `fine_ratio = pm25 / max(pm10, 1)`. Used by the API, training and the simulator — keep it pure (no I/O).

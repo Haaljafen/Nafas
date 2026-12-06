@@ -1,6 +1,6 @@
 # api/ — Nafas API and decision engine
 
-Owner: Hajar. Python 3.11, FastAPI, SQLAlchemy, redis-py, pydantic. Runs in Docker on ECS.
+Python 3.11, FastAPI, SQLAlchemy, redis-py, pydantic. Runs in Docker on ECS.
 
 ## Rules
 - Write the OpenAPI spec (FastAPI `/docs`) before the app needs an endpoint; the app is built against it.

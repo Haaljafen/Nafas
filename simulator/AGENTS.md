@@ -1,6 +1,6 @@
 # simulator/ — synthetic data and the virtual device
 
-Owner: Mariam. Python 3.11, numpy, paho-mqtt.
+Python 3.11, numpy, paho-mqtt.
 
 ## Rules
 - `generator.py`: produces 2-second raw readings per class with realistic noise and the physical signature of each type:

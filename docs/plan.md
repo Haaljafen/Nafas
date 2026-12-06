@@ -19,12 +19,8 @@ We develop locally (docker-compose) and switch to Huawei Cloud by changing `.env
 | 4 · 28 Dec–3 Jan | Full demo runs 3 times without fixes; video recorded |
 | 4–5 Jan | Freeze and rehearse |
 
-## Roles
-| Person | Owns |
-|---|---|
-| Hajar | Cloud + provisioning skill, API, decision engine, alerts, CI |
-| Rawan | Mobile app, live link page UI |
-| Mariam | Simulator, synthetic data, ModelArts training, metrics, demo charts |
+## How work is split
+No fixed roles: anyone takes any task from the Nafas Board whose blockers are done (see "Blocked by" on each issue).
 
 ## Key dates
 - Huawei Cloud account needed by ~14 Dec. Free-trial offer for new accounts ends 31 Dec 2026.

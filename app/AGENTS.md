@@ -1,6 +1,6 @@
 # app/ — Nafas mobile app
 
-Owner: Rawan. React Native with Expo **dev build** (Huawei Push Kit needs native code, so not Expo Go). TypeScript. Android first.
+React Native with Expo **dev build** (Huawei Push Kit needs native code, so not Expo Go). TypeScript. Android first.
 
 ## Rules
 - All text through i18next: `locales/en.json` and `locales/ar.json`. Arabic is RTL; test every screen in both.
