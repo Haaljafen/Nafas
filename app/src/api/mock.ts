@@ -4,11 +4,13 @@
  */
 import authLogin from '@contract/api-examples/auth-login.json';
 import contacts from '@contract/api-examples/contacts.json';
+import deviceStateCareful from '@contract/api-examples/device-state-careful.json';
+import deviceStateStay from '@contract/api-examples/device-state-stay.json';
 import deviceState from '@contract/api-examples/device-state.json';
 import event from '@contract/api-examples/event.json';
 import history from '@contract/api-examples/history.json';
 
-import type { AuthSession, ContactList, DeviceState, EventDetail, History } from './types';
+import type { AuthSession, ContactList, Decision, DeviceState, EventDetail, History } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -21,4 +23,30 @@ export const mockData = {
 /** Fresh copy each call, so a screen can never mutate the shared example. */
 export function mock<K extends keyof typeof mockData>(key: K): Promise<(typeof mockData)[K]> {
   return Promise.resolve(JSON.parse(JSON.stringify(mockData[key])));
+}
+
+// ─── Device state scenarios (dev switch in Settings → Developer) ─────────────
+export const MOCK_SCENARIOS: Record<Decision, DeviceState> = {
+  Stay: deviceStateStay as DeviceState,
+  Careful: deviceStateCareful as DeviceState,
+  Leave: deviceState as DeviceState,
+};
+
+let scenario: Decision = 'Leave'; // device-state.json, the endpoint's main example
+
+export function getMockScenario(): Decision {
+  return scenario;
+}
+
+export function setMockScenario(next: Decision): void {
+  scenario = next;
+}
+
+/** Pretend the device reports every 30 s, so "Updated N s ago" behaves like a real device. */
+const REPORT_EVERY_MS = 30_000;
+
+export function mockDeviceState(now = Date.now()): Promise<DeviceState> {
+  const state: DeviceState = JSON.parse(JSON.stringify(MOCK_SCENARIOS[scenario]));
+  state.updated_at = new Date(Math.floor(now / REPORT_EVERY_MS) * REPORT_EVERY_MS).toISOString();
+  return Promise.resolve(state);
 }

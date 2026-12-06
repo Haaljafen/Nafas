@@ -80,6 +80,43 @@
     "call999": "Call 999",
     "imOk": "I’m OK"
   },
+  "home": {
+    "online": "Online",
+    "offline": "Offline",
+    "why": "Why",
+    "whatToDo": "What to do",
+    "ask": "What do you see or smell?",
+    "cannotConnect": "Can’t reach Nafas. Trying again…",
+    "cannotUpdate": "Can’t update right now. Showing the last reading."
+  },
+  "time": {
+    "updatedSeconds": "Updated {{count}} s ago",
+    "updatedMinutes": "Updated {{count}} min ago",
+    "updatedHours": "Updated {{count}} h ago",
+    "updatedDays": "Updated {{count}} d ago"
+  },
+  "tabs": {
+    "home": "Home",
+    "history": "History",
+    "contacts": "Contacts",
+    "sos": "SOS"
+  },
+  "screens": {
+    "history": "History",
+    "contacts": "Emergency contacts",
+    "sos": "SOS"
+  },
+  "settings": {
+    "title": "Settings"
+  },
+  "placeholder": {
+    "comingSoon": "Coming soon."
+  },
+  "dev": {
+    "title": "Developer",
+    "mockState": "Mock device state",
+    "componentPreview": "Component preview"
+  },
   "preview": {
     "title": "Nafas components",
     "subtitle": "From the design’s component sheet. Screens come next.",

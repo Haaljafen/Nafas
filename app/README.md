@@ -41,11 +41,16 @@ npm run check                 # both
 ## Layout
 
 ```
-app/              expo-router routes (index = component preview until the screens are built)
+app/              expo-router routes
+  (tabs)/         Home (index), History, Contacts, SOS — custom tab bar from the design
+  settings.tsx    Settings (dev builds: Developer section → mock state Stay/Careful/Leave, component preview)
+  ask.tsx         "What do you see or smell?" (placeholder)
+  dev/preview.tsx component preview
 locales/          en.json, ar.json — every UI string, both languages
 src/theme.ts      colours, fonts, sizes, spacing, radius, shadows (from docs/design/nafas-ui.html)
 src/components/   DecisionCard, ReadingChip, PollutionIcon, SimulatedBadge, Button, Text, Icon
 src/api/          the only place that talks to the backend (mock or live)
+src/hooks/        useDeviceState: polls every 3 s while the screen is open
 src/i18n/         i18next setup, language saving, RTL switch
 ```
 

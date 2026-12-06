@@ -1,0 +1,17 @@
+{
+  "decision": "Careful",
+  "type": "stuffy",
+  "likely_source": null,
+  "confidence": 0.82,
+  "reason_code": "co2_high",
+  "reason": "CO2 is high",
+  "advice_code": "ventilate",
+  "advice": "Open a window or step out for fresh air",
+  "readings": { "pm25": 12, "pm10": 18, "voc": 95, "nox": 1, "co2": 1240 },
+  "levels": { "pm25": "good", "voc": "good", "co2": "moderate" },
+  "rising": { "pm25": false, "voc": false, "co2": false },
+  "device": { "id": "nafas-sim-01", "name": "Bedroom", "online": true },
+  "model_version": "rules",
+  "simulated": true,
+  "updated_at": "2026-12-07T23:05:40+03:00"
+}

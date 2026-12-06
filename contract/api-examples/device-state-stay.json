@@ -1,0 +1,17 @@
+{
+  "decision": "Stay",
+  "type": "clean",
+  "likely_source": null,
+  "confidence": 0.94,
+  "reason_code": "air_clean",
+  "reason": "The air is clean",
+  "advice_code": "none_needed",
+  "advice": "Nothing to do right now. Nafas keeps watching",
+  "readings": { "pm25": 6, "pm10": 9, "voc": 70, "nox": 1, "co2": 610 },
+  "levels": { "pm25": "good", "voc": "good", "co2": "good" },
+  "rising": { "pm25": false, "voc": false, "co2": false },
+  "device": { "id": "nafas-sim-01", "name": "Bedroom", "online": true },
+  "model_version": "rules",
+  "simulated": true,
+  "updated_at": "2026-12-07T08:10:10+03:00"
+}

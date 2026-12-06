@@ -16,7 +16,7 @@ import {
 // EXPO_PUBLIC_* values are inlined at build time (also under Jest), so tests switch modes via apiConfig().
 jest.mock('@/api/config', () => ({ apiConfig: jest.fn() }));
 const setConfig = (useMock: boolean, baseUrl = 'http://api.test') =>
-  jest.mocked(apiConfig).mockReturnValue({ useMock, baseUrl });
+  jest.mocked(apiConfig).mockReturnValue({ useMock, baseUrl, deviceId: 'nafas-sim-01' });
 
 const EXAMPLES = path.resolve(__dirname, '../../../../contract/api-examples');
 const readExample = (file: string) => JSON.parse(fs.readFileSync(path.join(EXAMPLES, file), 'utf8'));
@@ -30,7 +30,6 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
   beforeEach(() => setConfig(true));
 
   it.each([
-    ['getDeviceState', () => api.getDeviceState('nafas-sim-01'), 'device-state.json'],
     ['getHistory', () => api.getHistory('nafas-sim-01'), 'history.json'],
     ['getEvent', () => api.getEvent('evt-20261207-2015'), 'event.json'],
     ['getContacts', () => api.getContacts(), 'contacts.json'],
@@ -41,7 +40,31 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['Leave', 'device-state.json'],
+    ['Careful', 'device-state-careful.json'],
+    ['Stay', 'device-state-stay.json'],
+  ] as const)('getDeviceState returns the %s example (dev scenario switch)', async (scenario, file) => {
+    api.setMockScenario(scenario);
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    const { updated_at, ...rest } = await api.getDeviceState('nafas-sim-01');
+    const { updated_at: _exampleTime, ...expected } = readExample(file);
+    expect(rest).toEqual(expected);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    // Mock pretends the device reports every 30 s: updated_at is recent and on a 30 s boundary.
+    const t = Date.parse(updated_at);
+    expect(Date.now() - t).toBeLessThan(30_000);
+    expect(t % 30_000).toBe(0);
+  });
+
+  it('defaults to the Leave scenario (device-state.json)', () => {
+    jest.isolateModules(() => {
+      expect(require('@/api/mock').getMockScenario()).toBe('Leave');
+    });
+  });
+
   it('returns a copy, not the shared example', async () => {
+    api.setMockScenario('Leave');
     const a = await api.getDeviceState('x');
     a.decision = 'Stay';
     expect((await api.getDeviceState('x')).decision).toBe(readExample('device-state.json').decision);
@@ -90,24 +113,32 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
 
 describe('contract examples use the agreed values', () => {
   const state = readExample('device-state.json');
+  const stay = readExample('device-state-stay.json');
+  const careful = readExample('device-state-careful.json');
   const history = readExample('history.json');
   const event = readExample('event.json');
 
   it('decisions are Stay / Careful / Leave', () => {
-    for (const d of [state.decision, event.decision, history.summary.most_of_day, ...history.events.map((e: { decision: string }) => e.decision)]) {
+    for (const d of [state.decision, stay.decision, careful.decision, event.decision, history.summary.most_of_day, ...history.events.map((e: { decision: string }) => e.decision)]) {
       expect(DECISIONS).toContain(d);
     }
     expect(Object.keys(history.summary.counts).sort()).toEqual([...DECISIONS].sort());
   });
 
+  it('the three Home examples cover Stay, Careful and Leave', () => {
+    expect([stay.decision, careful.decision, state.decision]).toEqual(['Stay', 'Careful', 'Leave']);
+  });
+
   it('pollution types are clean / dust / smoke / smell / stuffy', () => {
-    for (const t of [state.type, event.type, ...history.events.map((e: { type: string }) => e.type)]) {
+    for (const t of [state.type, stay.type, careful.type, event.type, ...history.events.map((e: { type: string }) => e.type)]) {
       expect(POLLUTION_CLASSES).toContain(t);
     }
   });
 
   it('simulated data is labelled', () => {
     expect(state.simulated).toBe(true);
+    expect(stay.simulated).toBe(true);
+    expect(careful.simulated).toBe(true);
     expect(event.simulated).toBe(true);
     expect(history.simulated).toBe(true);
     history.events.forEach((e: { simulated: boolean }) => expect(e.simulated).toBe(true));
@@ -121,6 +152,8 @@ describe('contract examples use the agreed values', () => {
 
   it.each([
     ['device-state.json', state],
+    ['device-state-stay.json', stay],
+    ['device-state-careful.json', careful],
     ['event.json', event],
   ])('%s has known reason/advice codes with English fallbacks', (_file, a) => {
     expect(REASON_CODES).toContain(a.reason_code);
@@ -131,6 +164,8 @@ describe('contract examples use the agreed values', () => {
 
   it.each([
     ['device-state.json', state],
+    ['device-state-stay.json', stay],
+    ['device-state-careful.json', careful],
     ['event.json', event],
   ])('%s has a level and rising flag for pm25, voc and co2', (_file, a) => {
     expect(Object.keys(a.levels).sort()).toEqual([...LEVELED_READINGS].sort());
@@ -142,7 +177,7 @@ describe('contract examples use the agreed values', () => {
   });
 
   it('likely_source is null or a known source', () => {
-    for (const x of [state, event, ...history.events]) {
+    for (const x of [state, stay, careful, event, ...history.events]) {
       expect('likely_source' in x).toBe(true);
       if (x.likely_source !== null) expect(LIKELY_SOURCES).toContain(x.likely_source);
     }
@@ -157,6 +192,8 @@ describe('contract examples use the agreed values', () => {
 
   it.each([
     ['device-state.json', state],
+    ['device-state-stay.json', stay],
+    ['device-state-careful.json', careful],
     ['event.json', event],
   ])('%s levels match the thresholds', (_file, a) => {
     for (const r of LEVELED_READINGS) expect(a.levels[r]).toBe(expectedLevel[r](a.readings[r]));

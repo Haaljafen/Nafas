@@ -4,18 +4,19 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock } from './mock';
+import { mock, mockDeviceState } from './mock';
 import type { AuthSession, ContactList, DeviceState, EventDetail, History, LoginRequest } from './types';
 
 export { ApiError, setAuthToken } from './http';
+export { getMockScenario, setMockScenario } from './mock';
 export * from './types';
 
 const id = encodeURIComponent;
 const useMock = () => apiConfig().useMock;
 
-/** GET /devices/{id}/state — Home polls this every 3 s. */
+/** GET /devices/{id}/state — Home polls this every 3 s. Mock: the scenario picked in Settings → Developer. */
 export function getDeviceState(deviceId: string): Promise<DeviceState> {
-  return useMock() ? mock('deviceState') : request('GET', `/devices/${id(deviceId)}/state`);
+  return useMock() ? mockDeviceState() : request('GET', `/devices/${id(deviceId)}/state`);
 }
 
 /** GET /devices/{id}/history?date=YYYY-MM-DD — one local day; today when date is omitted. */

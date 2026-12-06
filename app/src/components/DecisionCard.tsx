@@ -59,7 +59,7 @@ export function DecisionCard({ decision, type, confidence, likelySource = null, 
             justifyContent: 'center',
           }}
         >
-          <Icon name={DECISION_ICON[decision]} size={22} color={c.fg} strokeWidth={2.4} />
+          <Icon name={DECISION_ICON[decision]} size={large ? 26 : 22} color={c.fg} strokeWidth={2.4} />
         </View>
         <Text variant="section" color={c.fg}>
           {t('decision.rightNow')}

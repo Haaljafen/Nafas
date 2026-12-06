@@ -80,6 +80,43 @@
     "call999": "اتصل بـ 999",
     "imOk": "أنا بخير"
   },
+  "home": {
+    "online": "متصل",
+    "offline": "غير متصل",
+    "why": "السبب",
+    "whatToDo": "ماذا تفعل",
+    "ask": "ماذا ترى أو تشم؟",
+    "cannotConnect": "تعذّر الوصول إلى نَفَس. نحاول مجددًا…",
+    "cannotUpdate": "تعذّر التحديث الآن. نعرض آخر قراءة."
+  },
+  "time": {
+    "updatedSeconds": "آخر تحديث قبل {{count}} ث",
+    "updatedMinutes": "آخر تحديث قبل {{count}} د",
+    "updatedHours": "آخر تحديث قبل {{count}} س",
+    "updatedDays": "آخر تحديث قبل {{count}} ي"
+  },
+  "tabs": {
+    "home": "الرئيسية",
+    "history": "السجل",
+    "contacts": "جهات الاتصال",
+    "sos": "SOS"
+  },
+  "screens": {
+    "history": "السجل",
+    "contacts": "جهات الاتصال للطوارئ",
+    "sos": "SOS"
+  },
+  "settings": {
+    "title": "الإعدادات"
+  },
+  "placeholder": {
+    "comingSoon": "قريبًا."
+  },
+  "dev": {
+    "title": "المطوّر",
+    "mockState": "حالة الجهاز التجريبية",
+    "componentPreview": "معاينة المكوّنات"
+  },
   "preview": {
     "title": "مكوّنات نَفَس",
     "subtitle": "من صفحة المكوّنات في التصميم. الشاشات لاحقًا.",

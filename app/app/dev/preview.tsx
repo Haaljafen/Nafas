@@ -1,11 +1,8 @@
-/**
- * Temporary start route: shows the base components in the current language, fed by the API layer.
- * Replaced by Welcome / Home when the screens are built.
- */
+/** Dev: the base components in the current language, fed by the API layer. Opened from Settings → Developer. */
+import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DECISIONS, type DeviceState, getDeviceState, LEVELED_READINGS, POLLUTION_CLASSES } from '@/api';
 import { Button, DecisionCard, Icon, PollutionIcon, ReadingChip, SimulatedBadge, Text } from '@/components';
@@ -36,8 +33,10 @@ export default function ComponentPreview() {
   }, []);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
-      <ScrollView contentContainerStyle={{ padding: spacing.screenX, gap: spacing.x5l }}>
+    <>
+      <Stack.Screen options={{ title: t('dev.componentPreview') }} />
+      <ScrollView
+        style={{ flex: 1, backgroundColor: colors.surface }} contentContainerStyle={{ padding: spacing.screenX, gap: spacing.x5l }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xl }}>
           <View
             style={{
@@ -172,6 +171,6 @@ export default function ComponentPreview() {
           </View>
         </Section>
       </ScrollView>
-    </SafeAreaView>
+    </>
   );
 }

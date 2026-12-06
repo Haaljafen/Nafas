@@ -4,7 +4,9 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 
 | File | Endpoint | Screens |
 |---|---|---|
-| device-state.json | `GET /devices/{id}/state` | Home (Stay / Careful / Leave), Serious alert |
+| device-state.json | `GET /devices/{id}/state` (Leave example) | Home – Leave, Serious alert |
+| device-state-stay.json | `GET /devices/{id}/state` (Stay example) | Home – Stay |
+| device-state-careful.json | `GET /devices/{id}/state` (Careful example) | Home – Careful |
 | history.json | `GET /devices/{id}/history?date=YYYY-MM-DD` | History (one day: summary + events) |
 | event.json | `GET /events/{id}` | Event detail |
 | contacts.json | `GET /contacts` | Emergency contacts, SOS |
