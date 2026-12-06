@@ -1,0 +1,38 @@
+{
+  "device": { "id": "nafas-sim-01", "name": "Bedroom" },
+  "date": "2026-12-07",
+  "summary": {
+    "most_of_day": "Stay",
+    "counts": { "Stay": 1, "Careful": 1, "Leave": 1 }
+  },
+  "events": [
+    {
+      "id": "evt-20261207-0810",
+      "started_at": "2026-12-07T08:10:00+03:00",
+      "decision": "Stay",
+      "type": "clean",
+      "confidence": 0.94,
+      "answer": null,
+      "simulated": true
+    },
+    {
+      "id": "evt-20261207-1342",
+      "started_at": "2026-12-07T13:42:00+03:00",
+      "decision": "Careful",
+      "type": "smell",
+      "confidence": 0.78,
+      "answer": { "label": "smell", "note": "Cleaning spray in the kitchen", "answered_at": "2026-12-07T13:44:20+03:00" },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261207-2015",
+      "started_at": "2026-12-07T20:15:00+03:00",
+      "decision": "Leave",
+      "type": "smoke",
+      "confidence": 0.87,
+      "answer": { "label": "smoke", "note": "Bakhoor in the bedroom", "answered_at": "2026-12-07T20:17:05+03:00" },
+      "simulated": true
+    }
+  ],
+  "simulated": true
+}

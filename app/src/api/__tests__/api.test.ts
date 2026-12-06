@@ -1,0 +1,113 @@
+import fs from 'fs';
+import path from 'path';
+
+import * as api from '@/api';
+import { apiConfig } from '@/api/config';
+import { DECISIONS, POLLUTION_CLASSES } from '@/api/types';
+
+// EXPO_PUBLIC_* values are inlined at build time (also under Jest), so tests switch modes via apiConfig().
+jest.mock('@/api/config', () => ({ apiConfig: jest.fn() }));
+const setConfig = (useMock: boolean, baseUrl = 'http://api.test') =>
+  jest.mocked(apiConfig).mockReturnValue({ useMock, baseUrl });
+
+const EXAMPLES = path.resolve(__dirname, '../../../../contract/api-examples');
+const readExample = (file: string) => JSON.parse(fs.readFileSync(path.join(EXAMPLES, file), 'utf8'));
+
+afterEach(() => {
+  jest.restoreAllMocks();
+  api.setAuthToken(null);
+});
+
+describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
+  beforeEach(() => setConfig(true));
+
+  it.each([
+    ['getDeviceState', () => api.getDeviceState('nafas-sim-01'), 'device-state.json'],
+    ['getHistory', () => api.getHistory('nafas-sim-01'), 'history.json'],
+    ['getEvent', () => api.getEvent('evt-20261207-2015'), 'event.json'],
+    ['getContacts', () => api.getContacts(), 'contacts.json'],
+    ['login', () => api.login({ email: 'a@example.com', password: 'x' }), 'auth-login.json'],
+  ])('%s returns the contract example', async (_name, call, file) => {
+    const fetchSpy = jest.spyOn(global, 'fetch');
+    expect(await call()).toEqual(readExample(file));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('returns a copy, not the shared example', async () => {
+    const a = await api.getDeviceState('x');
+    a.decision = 'Stay';
+    expect((await api.getDeviceState('x')).decision).toBe(readExample('device-state.json').decision);
+  });
+});
+
+describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
+  beforeEach(() => setConfig(false));
+
+  const okResponse = (body: unknown) =>
+    jest.spyOn(global, 'fetch').mockResolvedValue({ ok: true, status: 200, json: async () => body } as Response);
+
+  it('calls GET /devices/{id}/state on the configured base URL', async () => {
+    const fetchSpy = okResponse({ decision: 'Stay' });
+    await api.getDeviceState('nafas sim/01');
+    expect(fetchSpy).toHaveBeenCalledWith(
+      'http://api.test/devices/nafas%20sim%2F01/state',
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
+  it('passes the history date as a query parameter', async () => {
+    const fetchSpy = okResponse({});
+    await api.getHistory('nafas-sim-01', '2026-12-07');
+    expect(fetchSpy.mock.calls[0][0]).toBe('http://api.test/devices/nafas-sim-01/history?date=2026-12-07');
+  });
+
+  it('sends the login token on later calls', async () => {
+    const fetchSpy = okResponse(readExample('auth-login.json'));
+    await api.login({ email: 'a@example.com', password: 'secret123' });
+    await api.getContacts();
+    const headers = (fetchSpy.mock.calls[1][1] as RequestInit).headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer mock-token-not-a-real-secret');
+  });
+
+  it('throws ApiError when the base URL is missing', async () => {
+    setConfig(false, '');
+    await expect(api.getContacts()).rejects.toMatchObject({ name: 'ApiError', status: null });
+  });
+
+  it('throws ApiError with the HTTP status on failure', async () => {
+    jest.spyOn(global, 'fetch').mockResolvedValue({ ok: false, status: 503 } as Response);
+    await expect(api.getContacts()).rejects.toMatchObject({ name: 'ApiError', status: 503 });
+  });
+});
+
+describe('contract examples use the agreed values', () => {
+  const state = readExample('device-state.json');
+  const history = readExample('history.json');
+  const event = readExample('event.json');
+
+  it('decisions are Stay / Careful / Leave', () => {
+    for (const d of [state.decision, event.decision, history.summary.most_of_day, ...history.events.map((e: { decision: string }) => e.decision)]) {
+      expect(DECISIONS).toContain(d);
+    }
+    expect(Object.keys(history.summary.counts).sort()).toEqual([...DECISIONS].sort());
+  });
+
+  it('pollution types are clean / dust / smoke / smell / stuffy', () => {
+    for (const t of [state.type, event.type, ...history.events.map((e: { type: string }) => e.type)]) {
+      expect(POLLUTION_CLASSES).toContain(t);
+    }
+  });
+
+  it('simulated data is labelled', () => {
+    expect(state.simulated).toBe(true);
+    expect(event.simulated).toBe(true);
+    expect(history.simulated).toBe(true);
+    history.events.forEach((e: { simulated: boolean }) => expect(e.simulated).toBe(true));
+  });
+
+  it('contact status is confirmed or pending', () => {
+    readExample('contacts.json').contacts.forEach((c: { status: string }) =>
+      expect(['confirmed', 'pending']).toContain(c.status),
+    );
+  });
+});

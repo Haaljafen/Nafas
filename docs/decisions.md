@@ -4,6 +4,10 @@ Newest first. One line each: date · decision · why. Add a line whenever you se
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-06 | App: Expo SDK 58 + expo-router + dev client; `EXPO_PUBLIC_USE_MOCK` defaults to true; mock data imported from `contract/api-examples` (Metro watches `../contract`) | One source of truth for app mocks and API shapes; app runs with no backend |
+| 2026-12-06 | Language saved on the phone; switching EN ↔ AR flips `I18nManager` and reloads the app once | React Native applies RTL only after a restart |
+| 2026-12-06 | Fonts: IBM Plex Sans (EN) / IBM Plex Sans Arabic (AR), bundled; Western digits kept in Arabic, as in the design | Matches the design; Android ignores fontWeight on custom fonts, so one family per weight |
+| 2026-12-06 | Draft API examples added: history, event, contacts, auth-login (`answer.label`: pollution class or `unsure`; contact `status`: confirmed / pending) | Needed by the screens; **to confirm as a team** |
 | 2026-12-06 | UI designed first; screens built on mock data from contract/api-examples via a USE_MOCK switch, then wired to the API | Parallel work; wiring without rewriting screens |
 | 2026-12-06 | Local stand-ins (MySQL, Redis, Mosquitto, MinIO) until the Huawei Cloud account is ready; switch via `.env` | Start coding now; cloud account pending |
 | 2026-12-06 | No code review; CI tests are the only gate. Tasks on the Nafas Board | Small team, all developers |

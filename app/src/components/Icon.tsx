@@ -1,0 +1,108 @@
+/** Line icons copied from the design (24×24 viewBox, round caps). */
+import Svg, { Circle, Path } from 'react-native-svg';
+
+type Shape =
+  | { d: string; filled?: boolean }
+  | { cx: number; cy: number; r: number; filled?: boolean };
+
+const ICONS = {
+  // Decisions
+  stay: [{ cx: 12, cy: 12, r: 9 }, { d: 'M8 12.5l2.8 2.8L16.2 9.6' }],
+  careful: [{ d: 'M12 3.5L2.6 20h18.8z' }, { d: 'M12 10v4.6' }, { d: 'M12 17.4v.1' }],
+  leave: [
+    { d: 'M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7' },
+    { d: 'M10 12h11' },
+    { d: 'M17.5 8.5L21 12l-3.5 3.5' },
+  ],
+  // Pollution types
+  clean: [{ d: 'M5 19c0-8.3 5.7-14 14-14 0 8.3-5.7 14-14 14z' }, { d: 'M5 19l7.5-7.5' }],
+  dust: [
+    { cx: 5, cy: 6, r: 1.4, filled: true },
+    { cx: 11, cy: 4.5, r: 1.4, filled: true },
+    { cx: 17, cy: 7, r: 1.4, filled: true },
+    { cx: 8, cy: 10.5, r: 1.4, filled: true },
+    { cx: 14, cy: 11, r: 1.4, filled: true },
+    { cx: 20, cy: 12, r: 1.2, filled: true },
+    { d: 'M3 16h12.5a2.5 2.5 0 1 0-2.5-2.5' },
+    { d: 'M3 20h8' },
+  ],
+  smoke: [
+    { d: 'M7 21c-2-2-2-4 0-6s2-4 0-6-2-3 0-5' },
+    { d: 'M12.5 21c-2-2-2-4 0-6s2-4 0-6-2-3 0-5' },
+    { d: 'M18 21c-2-2-2-4 0-6s2-4 0-6' },
+  ],
+  smell: [
+    { cx: 8, cy: 16.5, r: 3.5 },
+    { cx: 16, cy: 11.5, r: 2.6 },
+    { cx: 10.5, cy: 6, r: 1.8 },
+    { cx: 17.5, cy: 4, r: 1 },
+  ],
+  stuffy: [
+    { d: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z' },
+    { d: 'M7.5 15c1.5-1.2 3 1.2 4.5 0s3 1.2 4.5 0' },
+  ],
+  // UI
+  sparkle: [
+    { d: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z' },
+    { d: 'M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z' },
+  ],
+  flask: [
+    { d: 'M9.5 3.5h5' },
+    { d: 'M10.5 3.5v6L5 19a1 1 0 0 0 .9 1.5h12.2A1 1 0 0 0 19 19l-5.5-9.5v-6' },
+    { d: 'M7.5 15h9' },
+  ],
+  arrowUp: [{ d: 'M12 19V5' }, { d: 'M6 11l6-6 6 6' }],
+  check: [{ d: 'M5 12.5l4.5 4.5L19 7.5' }],
+  clock: [{ cx: 12, cy: 12, r: 8.5 }, { d: 'M12 7.5V12l3 2' }],
+  eye: [
+    { d: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z' },
+    { cx: 12, cy: 12, r: 3 },
+  ],
+  phone: [
+    {
+      d: 'M5 3.5h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 6.5 6.5l1.5-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.6 1.5C10.8 20 4 13.2 3.5 5.1A1.5 1.5 0 0 1 5 3.5z',
+    },
+  ],
+  logo: [
+    { d: 'M3 8.5c3-2.5 6 2.5 9 0s6-2.5 9 0' },
+    { d: 'M3 13c3-2.5 6 2.5 9 0s6-2.5 9 0' },
+    { d: 'M6 17.5c2-1.5 4 1.5 6 0s4-1.5 6 0' },
+  ],
+} satisfies Record<string, Shape[]>;
+
+export type IconName = keyof typeof ICONS;
+
+type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
+
+/** Decorative by default: put the meaning in nearby text or an accessibilityLabel. */
+export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      {(ICONS[name] as Shape[]).map((s, i) =>
+        'd' in s ? (
+          <Path key={i} d={s.d} />
+        ) : (
+          <Circle
+            key={i}
+            cx={s.cx}
+            cy={s.cy}
+            r={s.r}
+            fill={s.filled ? color : 'none'}
+            stroke={s.filled ? 'none' : color}
+          />
+        ),
+      )}
+    </Svg>
+  );
+}

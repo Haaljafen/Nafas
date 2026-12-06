@@ -1,0 +1,50 @@
+/**
+ * The only way screens get data. Screens never call fetch directly.
+ * EXPO_PUBLIC_USE_MOCK=true → contract/api-examples; false → EXPO_PUBLIC_API_BASE_URL.
+ */
+import { apiConfig } from './config';
+import { request, setAuthToken } from './http';
+import { mock } from './mock';
+import type { AuthSession, ContactList, DeviceState, EventDetail, History, LoginRequest } from './types';
+
+export { ApiError, setAuthToken } from './http';
+export * from './types';
+
+const id = encodeURIComponent;
+const useMock = () => apiConfig().useMock;
+
+/** GET /devices/{id}/state — Home polls this every 3 s. */
+export function getDeviceState(deviceId: string): Promise<DeviceState> {
+  return useMock() ? mock('deviceState') : request('GET', `/devices/${id(deviceId)}/state`);
+}
+
+/** GET /devices/{id}/history?date=YYYY-MM-DD — one local day; today when date is omitted. */
+export function getHistory(deviceId: string, date?: string): Promise<History> {
+  if (useMock()) return mock('history');
+  const query = date ? `?date=${id(date)}` : '';
+  return request('GET', `/devices/${id(deviceId)}/history${query}`);
+}
+
+/** GET /events/{id} */
+export function getEvent(eventId: string): Promise<EventDetail> {
+  return useMock() ? mock('event') : request('GET', `/events/${id(eventId)}`);
+}
+
+/** GET /contacts */
+export function getContacts(): Promise<ContactList> {
+  return useMock() ? mock('contacts') : request('GET', '/contacts');
+}
+
+/** POST /auth/login — stores the token for later calls. */
+export async function login(credentials: LoginRequest): Promise<AuthSession> {
+  const session = useMock() ? await mock('authLogin') : await request<AuthSession>('POST', '/auth/login', credentials);
+  setAuthToken(session.access_token);
+  return session;
+}
+
+/** POST /auth/register — same response as login. */
+export async function register(credentials: LoginRequest): Promise<AuthSession> {
+  const session = useMock() ? await mock('authLogin') : await request<AuthSession>('POST', '/auth/register', credentials);
+  setAuthToken(session.access_token);
+  return session;
+}

@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "نَفَس"
+  },
+  "language": {
+    "choose": "اختر لغتك",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "decision": {
+    "Stay": "ابقَ",
+    "Careful": "احذر",
+    "Leave": "غادر",
+    "rightNow": "الآن",
+    "aiConfidence": "ثقة الذكاء الاصطناعي",
+    "a11y": "الآن: {{decision}}. {{type}}. ثقة الذكاء الاصطناعي {{confidence}}٪."
+  },
+  "pollution": {
+    "clean": "هواء نقي",
+    "dust": "غبار",
+    "smoke": "دخان أو بخار",
+    "smell": "رائحة أو غاز",
+    "stuffy": "هواء مكتوم"
+  },
+  "reading": {
+    "pm25": { "label": "PM2.5", "unit": "µg/m³" },
+    "pm10": { "label": "PM10", "unit": "µg/m³" },
+    "voc": { "label": "غاز", "unit": "VOC" },
+    "nox": { "label": "NOx", "unit": "مؤشر" },
+    "co2": { "label": "CO₂", "unit": "ppm" },
+    "status": {
+      "good": "جيد",
+      "normal": "طبيعي",
+      "ok": "مقبول",
+      "raised": "مرتفع",
+      "high": "مرتفع",
+      "rising": "يرتفع"
+    },
+    "a11y": "{{label}} {{value}} {{unit}}، {{status}}"
+  },
+  "badge": {
+    "simulated": "محاكاة",
+    "simulatedA11y": "بيانات محاكاة، ليست من جهاز حقيقي"
+  },
+  "action": {
+    "call999": "اتصل بـ 999",
+    "imOk": "أنا بخير"
+  },
+  "preview": {
+    "title": "مكوّنات نَفَس",
+    "subtitle": "من صفحة المكوّنات في التصميم. الشاشات لاحقًا.",
+    "decisionCards": "بطاقة القرار",
+    "pollutionTypes": "أنواع التلوث",
+    "readingChips": "بطاقة القراءة",
+    "badges": "الشارات",
+    "buttons": "الأزرار",
+    "primary": "أساسي",
+    "secondary": "ثانوي",
+    "danger": "خطر",
+    "liveData": "حالة الجهاز من طبقة الـ API"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "access_token": "mock-token-not-a-real-secret",
+  "token_type": "bearer",
+  "expires_in": 86400,
+  "user": {
+    "id": "usr-01",
+    "email": "demo@example.com",
+    "condition": "asthma",
+    "language": "en"
+  }
+}

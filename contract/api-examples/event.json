@@ -1,0 +1,15 @@
+{
+  "id": "evt-20261207-2015",
+  "device": { "id": "nafas-sim-01", "name": "Bedroom" },
+  "started_at": "2026-12-07T20:15:00+03:00",
+  "decision": "Leave",
+  "type": "smoke",
+  "confidence": 0.87,
+  "reason": "Fine particles are rising fast",
+  "advice": "Leave the room and keep your inhaler ready",
+  "readings": { "pm25": 96, "pm10": 110, "voc": 180, "nox": 4, "co2": 820 },
+  "answer": { "label": "smoke", "note": "Bakhoor in the bedroom", "answered_at": "2026-12-07T20:17:05+03:00" },
+  "user_confirmed": null,
+  "model_version": "rules",
+  "simulated": true
+}

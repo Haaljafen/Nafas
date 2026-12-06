@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "Nafas",
+    "slug": "nafas",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "bh.nafas.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0E6B66",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "bh.nafas.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "supportedLocales": {
+            "android": [
+              "en",
+              "ar"
+            ],
+            "ios": [
+              "en",
+              "ar"
+            ]
+          }
+        }
+      ],
+      "expo-font",
+      "expo-dev-client"
+    ],
+    "scheme": "nafas",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

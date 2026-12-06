@@ -1,0 +1,62 @@
+{
+  "app": {
+    "name": "Nafas"
+  },
+  "language": {
+    "choose": "Choose your language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "decision": {
+    "Stay": "Stay",
+    "Careful": "Careful",
+    "Leave": "Leave",
+    "rightNow": "Right now",
+    "aiConfidence": "AI confidence",
+    "a11y": "Right now: {{decision}}. {{type}}. AI confidence {{confidence}}%."
+  },
+  "pollution": {
+    "clean": "Clean air",
+    "dust": "Dust",
+    "smoke": "Smoke or mist",
+    "smell": "Smell or gas",
+    "stuffy": "Stuffy room"
+  },
+  "reading": {
+    "pm25": { "label": "PM2.5", "unit": "µg/m³" },
+    "pm10": { "label": "PM10", "unit": "µg/m³" },
+    "voc": { "label": "Gas", "unit": "VOC" },
+    "nox": { "label": "NOx", "unit": "index" },
+    "co2": { "label": "CO₂", "unit": "ppm" },
+    "status": {
+      "good": "Good",
+      "normal": "Normal",
+      "ok": "OK",
+      "raised": "Raised",
+      "high": "High",
+      "rising": "Rising"
+    },
+    "a11y": "{{label}} {{value}} {{unit}}, {{status}}"
+  },
+  "badge": {
+    "simulated": "Simulated",
+    "simulatedA11y": "Simulated data, not a real sensor"
+  },
+  "action": {
+    "call999": "Call 999",
+    "imOk": "I’m OK"
+  },
+  "preview": {
+    "title": "Nafas components",
+    "subtitle": "From the design’s component sheet. Screens come next.",
+    "decisionCards": "Decision card",
+    "pollutionTypes": "Pollution types",
+    "readingChips": "Reading chip",
+    "badges": "Badges",
+    "buttons": "Buttons",
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "danger": "Danger",
+    "liveData": "Device state from the API layer"
+  }
+}
