@@ -4,6 +4,7 @@ Newest first. One line each: date · decision · why. Add a line whenever you se
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-06 | UI designed first; screens built on mock data from contract/api-examples via a USE_MOCK switch, then wired to the API | Parallel work; wiring without rewriting screens |
 | 2026-12-06 | Local stand-ins (MySQL, Redis, Mosquitto, MinIO) until the Huawei Cloud account is ready; switch via `.env` | Start coding now; cloud account pending |
 | 2026-12-06 | No code review; CI tests are the only gate. Tasks on the Nafas Board | Small team, all developers |
 | 2026-12-06 | Model trained on ModelArts, stored in OBS, loaded inside the API (no always-on inference service) | Decision tree is tiny; saves credits, < 500 ms |

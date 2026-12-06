@@ -55,6 +55,8 @@ Rules that keep the switch cheap:
 `contract/payload.schema.json` is the message the device sends. Firmware, simulator, API and ML all depend on it.
 Changing it needs agreement from all three team members, and a note in `docs/decisions.md`.
 
+`contract/api-examples/` holds one example JSON response per API endpoint. The app's mock data reads these files, and the API must return the same shapes. Same rule: change only with team agreement.
+
 ## Hard rules
 
 - **Huawei Cloud only** for deployment. No Firebase, Supabase, AWS, Vercel, Netlify or other clouds. (Disqualification risk.)
@@ -78,7 +80,7 @@ Changing it needs agreement from all three team members, and a note in `docs/dec
 ## Repo layout
 
 ```
-contract/    payload schema + IoTDA device model (shared by everyone)
+contract/    device payload schema, IoTDA device model, api-examples/ (example API responses = app mock data)
 simulator/   synthetic data generator + virtual device + scenario scripts
 ml/          features.py, rules.py, train.py, evaluate.py (shared with api/)
 api/         FastAPI app, decision engine, alerts, tests, Dockerfile

@@ -1,0 +1,12 @@
+{
+  "decision": "Leave",
+  "type": "smoke",
+  "confidence": 0.87,
+  "reason": "Fine particles are rising fast",
+  "advice": "Leave the room and keep your inhaler ready",
+  "readings": { "pm25": 96, "pm10": 110, "voc": 180, "nox": 4, "co2": 820 },
+  "device": { "id": "nafas-sim-01", "name": "Bedroom", "online": true },
+  "model_version": "rules",
+  "simulated": true,
+  "updated_at": "2026-12-07T20:15:10+03:00"
+}

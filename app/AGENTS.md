@@ -15,3 +15,9 @@ React Native with Expo **dev build** (Huawei Push Kit needs native code, so not 
 
 ## Screens
 Login/Register · Profile (condition) · Add device · Home (live status) · "What do you see or smell?" sheet · History · Contacts · SOS · Settings (language, night mode)
+
+## Design first, mock data, wire later
+- The UI design (link in docs/design.md) is the source of truth for screens; follow it, and note deviations in docs/decisions.md.
+- All data goes through `app/src/api/`. Screens never call fetch directly.
+- `EXPO_PUBLIC_USE_MOCK=true` → `app/src/api/` returns data from `contract/api-examples/`; `false` → calls `EXPO_PUBLIC_API_BASE_URL`. Wiring = flipping this switch, not editing screens.
+- Mock data is UI example data, not simulator sensor data. Still show the Simulated badge when `simulated: true`.
