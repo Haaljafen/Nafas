@@ -1,6 +1,8 @@
 # app/ — Nafas mobile app
 
-React Native with Expo **dev build** (Huawei Push Kit needs native code, so not Expo Go). TypeScript. Android first.
+React Native with Expo **dev build** (Huawei Push Kit needs native code, so not Expo Go). TypeScript.
+
+**Scope:** for the competition we build and share an **Android APK** only. Optional, later: Google Play / AppGallery publishing, iPhone build, App Store release. Keep code cross-platform (no Android-only APIs without an iOS fallback), but don't set up iOS signing, store listings or store builds now.
 
 ## Rules
 - All text through i18next: `locales/en.json` and `locales/ar.json`. Arabic is RTL; test every screen in both.

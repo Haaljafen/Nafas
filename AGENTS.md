@@ -71,7 +71,8 @@ Changing it needs agreement from all three team members, and a note in `docs/dec
 - API: Python 3.11, FastAPI, SQLAlchemy (MySQL), redis-py, pydantic. Runs in Docker.
 - ML: scikit-learn `DecisionTreeClassifier(max_depth=6, class_weight="balanced")`, rule baseline first.
   Evaluation holds out whole test sessions (never random rows). Target ≥ 85% per class.
-- App: React Native with Expo **dev build** (not Expo Go), i18next, Android first.
+- App: React Native with Expo **dev build** (not Expo Go), i18next. For the competition we ship an **Android APK** only.
+  **Optional, later:** publishing to Google Play / Huawei AppGallery, and any iPhone build or App Store release (needs a paid Apple Developer account). Don't spend competition time on these; keep the code cross-platform so they stay possible.
 - Targets: event → alert ≤ 60 s; API processing < 500 ms per reading.
 
 ## Repo layout
