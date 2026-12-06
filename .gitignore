@@ -32,3 +32,4 @@ ios/Pods/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+.envrc
