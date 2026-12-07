@@ -13,8 +13,9 @@ import eventOk from '@contract/api-examples/event-ok.json';
 import event from '@contract/api-examples/event.json';
 import history from '@contract/api-examples/history.json';
 import me from '@contract/api-examples/me.json';
+import sos from '@contract/api-examples/sos.json';
 
-import type { AlertAck, AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, History, User } from './types';
+import type { AlertAck, AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, History, SosSent, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -26,6 +27,7 @@ export const mockData = {
   device: device as Device,
   answer: answer as SavedAnswer,
   eventOk: eventOk as AlertAck,
+  sos: sos as SosSent,
 };
 
 /** Fresh copy each call, so a screen can never mutate the shared example. */

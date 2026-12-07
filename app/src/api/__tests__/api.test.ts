@@ -75,6 +75,10 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     expect(await api.acknowledgeAlert('evt-20261207-2015')).toMatchObject({ ...readExample('event-ok.json'), acknowledged_at: expect.any(String) });
   });
 
+  it('sendSos returns sos.json for the device', async () => {
+    expect(await api.sendSos({ device_id: 'NF-1' })).toMatchObject({ ...readExample('sos.json'), device_id: 'NF-1', sent_at: expect.any(String) });
+  });
+
   it('echoes the request on top of the example for writes', async () => {
     expect((await api.updateProfile({ condition: 'child' })).condition).toBe('child');
   });
@@ -120,6 +124,7 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
     ['PUT', '/me/profile', () => api.updateProfile({ condition: 'copd' }), { condition: 'copd' }],
     ['POST', '/devices/nafas-sim-01/answers', () => api.sendAnswer('nafas-sim-01', { label: 'unsure', note: null }), { label: 'unsure', note: null }],
     ['POST', '/devices', () => api.addDevice({ device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }), { device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }],
+    ['POST', '/sos', () => api.sendSos({ device_id: 'nafas-sim-01' }), { device_id: 'nafas-sim-01' }],
   ] as const)('%s %s sends the request body', async (method, path, call, body) => {
     const fetchSpy = okResponse({});
     await call();

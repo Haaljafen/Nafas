@@ -245,5 +245,22 @@
     "contactsTold": "Your contacts have been told. Tap “I’m OK” to let them know you’re safe.",
     "neverDials": "Calling is always your choice. Nafas never dials for you.",
     "okFailed": "Couldn’t reach Nafas. Try “I’m OK” again."
+  },
+  "sos": {
+    "lead": "Hold the button for 3 seconds. <b>Your contacts will receive your live air status.</b>",
+    "hold": "Hold to send",
+    "holding": "Keep holding…",
+    "a11yLabel": "Hold to send SOS",
+    "a11yHint": "Sends your live air status to your confirmed contacts.",
+    "willGet": "<b>{{names}}</b> will get a text with your live link",
+    "noContacts": "No confirmed contacts yet. Add someone who can get your SOS.",
+    "editContacts": "Opens your emergency contacts.",
+    "sent": "SOS sent at {{time}}. Your contacts got a text with your live link.",
+    "failed": "Couldn’t send your SOS. Try again, or call 999.",
+    "oneTap": "One tap to call. Nafas never calls for you."
+  },
+  "list": {
+    "separator": ", ",
+    "and": "{{rest}} and {{last}}"
   }
 }

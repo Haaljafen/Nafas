@@ -1,0 +1,7 @@
+{
+  "id": "sos-20261207-2017",
+  "device_id": "nafas-sim-01",
+  "sent_at": "2026-12-07T20:17:30+03:00",
+  "contact_ids": ["ct-01", "ct-02"],
+  "live_url": "https://nafas.example/live/3f9a2c"
+}

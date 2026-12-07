@@ -207,3 +207,17 @@ export interface LoginRequest {
   email: string;
   password: string;
 }
+
+/** POST /sos request: which device's live air status the contacts see. */
+export interface SosRequest {
+  device_id: string;
+}
+
+/** POST /sos — sos.json. Confirmed contacts get a text with the live link. */
+export interface SosSent {
+  id: string;
+  device_id: string;
+  sent_at: string;
+  contact_ids: string[];
+  live_url: string;
+}

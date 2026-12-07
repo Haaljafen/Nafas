@@ -15,6 +15,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | answer.json | `POST /devices/{id}/answers` (request `{ "label": "stuffy", "note": null }`) | "What do you see or smell?" |
 | event-ok.json | `POST /events/{id}/ok` (no body) | Serious alert → "I'm OK" |
 | me.json | `PUT /me/profile` (request `{ "condition": "asthma" }`; response = the user) | Your profile |
+| sos.json | `POST /sos` (request `{ "device_id": "nafas-sim-01" }`) | SOS (hold 3 s) |
 
 Conventions:
 
@@ -48,4 +49,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when those screens are built: `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).

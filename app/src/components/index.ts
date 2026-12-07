@@ -12,3 +12,4 @@ export { SegmentedControl } from './SegmentedControl';
 export { StepProgress } from './StepProgress';
 export { TextField, type TextFieldHandle } from './TextField';
 export { AnswerOptions } from './AnswerOptions';
+export { Avatar } from './Avatar';

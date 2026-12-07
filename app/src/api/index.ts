@@ -5,7 +5,7 @@
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
 import { mock, mockDeviceState, mockWith } from './mock';
-import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, SosRequest, SosSent, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -76,4 +76,10 @@ export function sendAnswer(deviceId: string, body: AnswerRequest): Promise<Saved
 export function acknowledgeAlert(eventId: string): Promise<AlertAck> {
   if (useMock()) return mockWith('eventOk', { event_id: eventId, acknowledged_at: new Date().toISOString() });
   return request('POST', `/events/${id(eventId)}/ok`);
+}
+
+/** POST /sos — confirmed contacts get a text with the live link. Nafas never calls 999 itself. */
+export function sendSos(body: SosRequest): Promise<SosSent> {
+  if (useMock()) return mockWith('sos', { device_id: body.device_id, sent_at: new Date().toISOString() });
+  return request('POST', '/sos', body);
 }
