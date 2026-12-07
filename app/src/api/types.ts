@@ -36,6 +36,8 @@ export type LeveledReading = (typeof LEVELED_READINGS)[number];
 
 /** What the user answers in "What do you see or smell?". "Nothing" = clean; "Not sure" = unsure (not used as a training label). */
 export type AnswerLabel = PollutionClass | 'unsure';
+/** The sheet's order (design frame 6). */
+export const ANSWER_LABELS = ['dust', 'smoke', 'smell', 'stuffy', 'clean', 'unsure'] as const satisfies readonly AnswerLabel[];
 
 export interface Readings {
   pm25: number; // µg/m³
@@ -88,6 +90,23 @@ export interface UserAnswer {
   label: AnswerLabel;
   note: string | null;
   answered_at: string; // ISO 8601
+}
+
+/** POST /devices/{id}/answers request ("What do you see or smell?"). */
+export interface AnswerRequest {
+  label: AnswerLabel;
+  note: string | null;
+}
+
+/** POST /devices/{id}/answers response — answer.json. The API links it to the device's current event (null if none). */
+export interface SavedAnswer {
+  id: string;
+  device_id: string;
+  event_id: string | null;
+  label: AnswerLabel;
+  note: string | null;
+  answered_at: string; // ISO 8601
+  simulated: boolean;
 }
 
 /** GET /devices/{id}/state — device-state.json */

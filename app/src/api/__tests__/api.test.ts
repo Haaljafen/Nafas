@@ -66,6 +66,11 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     });
   });
 
+  it('sendAnswer echoes the label and device on top of answer.json', async () => {
+    const saved = await api.sendAnswer('NF-1', { label: 'dust', note: null });
+    expect(saved).toMatchObject({ ...readExample('answer.json'), label: 'dust', device_id: 'NF-1', answered_at: expect.any(String) });
+  });
+
   it('echoes the request on top of the example for writes', async () => {
     expect((await api.updateProfile({ condition: 'child' })).condition).toBe('child');
   });
@@ -109,6 +114,7 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
 
   it.each([
     ['PUT', '/me/profile', () => api.updateProfile({ condition: 'copd' }), { condition: 'copd' }],
+    ['POST', '/devices/nafas-sim-01/answers', () => api.sendAnswer('nafas-sim-01', { label: 'unsure', note: null }), { label: 'unsure', note: null }],
     ['POST', '/devices', () => api.addDevice({ device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }), { device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }],
   ] as const)('%s %s sends the request body', async (method, path, call, body) => {
     const fetchSpy = okResponse({});

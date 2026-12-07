@@ -5,7 +5,7 @@
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
 import { mock, mockDeviceState, mockWith } from './mock';
-import type { AddDeviceRequest, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
+import type { AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -64,4 +64,10 @@ export function addDevice(body: AddDeviceRequest): Promise<Device> {
 /** GET /devices/{id} — name, mode, online, simulated (Settings → Device). */
 export function getDevice(deviceId: string): Promise<Device> {
   return useMock() ? mock('device') : request('GET', `/devices/${id(deviceId)}`);
+}
+
+/** POST /devices/{id}/answers — "What do you see or smell?"; each answer becomes a training label. */
+export function sendAnswer(deviceId: string, body: AnswerRequest): Promise<SavedAnswer> {
+  if (useMock()) return mockWith('answer', { ...body, device_id: deviceId, answered_at: new Date().toISOString() });
+  return request('POST', `/devices/${id(deviceId)}/answers`, body);
 }

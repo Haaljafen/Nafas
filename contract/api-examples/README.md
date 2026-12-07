@@ -12,6 +12,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | contacts.json | `GET /contacts` | Emergency contacts, SOS |
 | auth-login.json | `POST /auth/login`, `POST /auth/register` (same response) | Sign in / Create account |
 | device.json | `POST /devices` (request `{ "device_id": "NF-2048-BH", "name": "Bedroom", "mode": "room" }`), `GET /devices/{id}` | Add device, Settings → Device |
+| answer.json | `POST /devices/{id}/answers` (request `{ "label": "stuffy", "note": null }`) | "What do you see or smell?" |
 | me.json | `PUT /me/profile` (request `{ "condition": "asthma" }`; response = the user) | Your profile |
 
 Conventions:
@@ -45,4 +46,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `POST /devices/{id}/answers` (the sheet), `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when those screens are built: `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).

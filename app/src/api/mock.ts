@@ -2,6 +2,7 @@
  * Mock data = the contract examples, so the app and the API share one source of truth.
  * JSON imports widen "Leave" to string, hence the casts; src/api/__tests__ checks the values.
  */
+import answer from '@contract/api-examples/answer.json';
 import authLogin from '@contract/api-examples/auth-login.json';
 import contacts from '@contract/api-examples/contacts.json';
 import device from '@contract/api-examples/device.json';
@@ -12,7 +13,7 @@ import event from '@contract/api-examples/event.json';
 import history from '@contract/api-examples/history.json';
 import me from '@contract/api-examples/me.json';
 
-import type { AuthSession, ContactList, Decision, Device, DeviceState, EventDetail, History, User } from './types';
+import type { AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, History, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -22,6 +23,7 @@ export const mockData = {
   authLogin: authLogin as AuthSession,
   me: me as User,
   device: device as Device,
+  answer: answer as SavedAnswer,
 };
 
 /** Fresh copy each call, so a screen can never mutate the shared example. */

@@ -80,7 +80,8 @@
     "call999": "Call 999",
     "imOk": "I’m OK",
     "back": "Back",
-    "continue": "Continue"
+    "continue": "Continue",
+    "close": "Close"
   },
   "home": {
     "online": "Online",
@@ -216,5 +217,18 @@
       "label": "On the go",
       "hint": "Clipped to a bag or clothes"
     }
+  },
+  "ask": {
+    "subtitle": "Your answer helps Nafas learn.",
+    "send": "Send answer",
+    "failed": "Couldn’t send your answer. Please try again."
+  },
+  "answer": {
+    "dust": "Dust",
+    "smoke": "Smoke or mist",
+    "smell": "Smell or gas",
+    "stuffy": "Stuffy room",
+    "clean": "Nothing",
+    "unsure": "Not sure"
   }
 }
