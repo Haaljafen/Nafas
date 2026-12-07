@@ -11,6 +11,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | event.json | `GET /events/{id}` | Event detail |
 | contacts.json | `GET /contacts` | Emergency contacts, SOS |
 | auth-login.json | `POST /auth/login`, `POST /auth/register` (same response) | Sign in / Create account |
+| device.json | `POST /devices` (request `{ "device_id": "NF-2048-BH", "name": "Bedroom", "mode": "room" }`), `GET /devices/{id}` | Add device, Settings → Device |
 | me.json | `PUT /me/profile` (request `{ "condition": "asthma" }`; response = the user) | Your profile |
 
 Conventions:
@@ -29,6 +30,7 @@ Conventions:
   | `voc` (index) | ≤ 150 | > 150 and ≤ 250 (151–250) | > 250 |
 - `likely_source`: `null` | `bakhoor` | `vape` | `cooking` | `perfume`. The app adds it after the pollution type ("Smoke or mist · bakhoor") only when it is not null.
 - `answer.label` is what the user picked in "What do you see or smell?": a pollution class (`Nothing` → `clean`) or `unsure` (`Not sure`, not used for training).
+- Device `mode` is `room` (Room monitor) or `on_the_go` (On the go).
 - `condition` is `asthma` | `allergy` | `copd` | `child` | `none` (`null` until the profile step is done). Sensitive conditions get earlier warnings.
 - For `POST` / `PUT`, the app's mock returns the example with the request's fields on top, as the API would echo them back.
 - Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts.
@@ -43,4 +45,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `POST /devices` (add device), `POST /devices/{id}/answers` (the sheet), `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when those screens are built: `POST /devices/{id}/answers` (the sheet), `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).

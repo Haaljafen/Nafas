@@ -187,5 +187,34 @@
       "label": "None",
       "hint": "Just want to know the air"
     }
+  },
+  "device": {
+    "title": "Add your Nafas device",
+    "scanTitle": "Scan the QR code",
+    "scanHint": "It’s on the back of your Nafas",
+    "scanSoon": "Scanning comes in a later version. For now, type the ID printed under the QR code.",
+    "or": "or enter the device ID",
+    "id": "Device ID",
+    "mode": "Mode",
+    "name": "Name",
+    "namePlaceholder": "e.g. Bedroom",
+    "places": {
+      "bedroom": "Bedroom",
+      "livingRoom": "Living room",
+      "majlis": "Majlis",
+      "car": "Car"
+    },
+    "connect": "Connect device",
+    "failed": "Couldn’t connect this device. Check the ID and try again."
+  },
+  "mode": {
+    "room": {
+      "label": "Room monitor",
+      "hint": "Stays in one room"
+    },
+    "on_the_go": {
+      "label": "On the go",
+      "hint": "Clipped to a bag or clothes"
+    }
   }
 }

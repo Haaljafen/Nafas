@@ -5,9 +5,9 @@ import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type AdviceCode, type Decision, type DeviceState, LEVELED_READINGS } from '@/api';
-import { apiConfig } from '@/api/config';
 import { Button, DecisionCard, Icon, type IconName, ReadingChip, SimulatedBadge, Text } from '@/components';
 import { useDeviceState } from '@/hooks/useDeviceState';
+import { useDeviceId } from '@/hooks/useDeviceId';
 import { adviceText, reasonText } from '@/i18n/codes';
 import { updatedAgo } from '@/i18n/time';
 import { colors, decisionColors, radius, sizes, spacing } from '@/theme';
@@ -26,7 +26,7 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { state, error } = useDeviceState(apiConfig().deviceId);
+  const { state, error } = useDeviceState(useDeviceId());
 
   if (!state) {
     return (

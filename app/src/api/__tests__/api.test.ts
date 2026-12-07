@@ -35,6 +35,8 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     ['getContacts', () => api.getContacts(), 'contacts.json'],
     ['login', () => api.login({ email: 'a@example.com', password: 'x' }), 'auth-login.json'],
     ['updateProfile', () => api.updateProfile({ condition: 'asthma' }), 'me.json'],
+    ['getDevice', () => api.getDevice('nafas-sim-01'), 'device.json'],
+    ['addDevice', () => api.addDevice({ device_id: 'nafas-sim-01', name: 'Bedroom', mode: 'room' }), 'device.json'],
   ])('%s returns the contract example', async (_name, call, file) => {
     const fetchSpy = jest.spyOn(global, 'fetch');
     expect(await call()).toEqual(readExample(file));
@@ -107,6 +109,7 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
 
   it.each([
     ['PUT', '/me/profile', () => api.updateProfile({ condition: 'copd' }), { condition: 'copd' }],
+    ['POST', '/devices', () => api.addDevice({ device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }), { device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }],
   ] as const)('%s %s sends the request body', async (method, path, call, body) => {
     const fetchSpy = okResponse({});
     await call();

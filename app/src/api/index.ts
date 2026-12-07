@@ -5,7 +5,7 @@
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
 import { mock, mockDeviceState, mockWith } from './mock';
-import type { AuthSession, ContactList, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
+import type { AddDeviceRequest, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -53,4 +53,15 @@ export async function register(credentials: LoginRequest): Promise<AuthSession> 
 /** PUT /me/profile — the condition sets how early Nafas warns. */
 export function updateProfile(profile: ProfileUpdate): Promise<User> {
   return useMock() ? mockWith('me', profile) : request('PUT', '/me/profile', profile);
+}
+
+/** POST /devices — links the device to the signed-in user. */
+export function addDevice(body: AddDeviceRequest): Promise<Device> {
+  if (useMock()) return mockWith('device', { id: body.device_id, name: body.name, mode: body.mode });
+  return request('POST', '/devices', body);
+}
+
+/** GET /devices/{id} — name, mode, online, simulated (Settings → Device). */
+export function getDevice(deviceId: string): Promise<Device> {
+  return useMock() ? mock('device') : request('GET', `/devices/${id(deviceId)}`);
 }

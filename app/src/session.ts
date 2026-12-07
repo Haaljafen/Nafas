@@ -6,15 +6,18 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
 import { setAuthToken } from '@/api/http';
-import type { User } from '@/api/types';
+import type { Device, User } from '@/api/types';
+
+export type SavedDevice = Pick<Device, 'id' | 'name' | 'mode'>;
 
 export interface Session {
   token: string | null;
   user: User | null;
+  device: SavedDevice | null;
 }
 
 const KEY = 'nafas.session';
-const EMPTY: Session = { token: null, user: null };
+const EMPTY: Session = { token: null, user: null, device: null };
 
 let current: Session = EMPTY;
 const listeners = new Set<() => void>();

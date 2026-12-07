@@ -6,7 +6,7 @@ export function apiConfig() {
   return {
     useMock: process.env.EXPO_PUBLIC_USE_MOCK !== 'false',
     baseUrl: (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, ''),
-    // Until "Add device" is built, Home shows this device.
+    // Used when no device has been added on this phone yet (dev builds that skip onboarding).
     deviceId: process.env.EXPO_PUBLIC_DEVICE_ID || 'nafas-sim-01',
   };
 }

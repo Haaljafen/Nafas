@@ -66,6 +66,24 @@ export interface DeviceRef {
   name: string;
 }
 
+/** "Room monitor" stays in one room; "On the go" is clipped to a bag or clothes. */
+export const DEVICE_MODES = ['room', 'on_the_go'] as const;
+export type DeviceMode = (typeof DEVICE_MODES)[number];
+
+/** POST /devices and GET /devices/{id} — device.json */
+export interface Device extends DeviceRef {
+  mode: DeviceMode;
+  online: boolean;
+  simulated: boolean;
+}
+
+/** POST /devices request: the ID printed on the device (or in its QR code), a mode and a name. */
+export interface AddDeviceRequest {
+  device_id: string;
+  name: string;
+  mode: DeviceMode;
+}
+
 export interface UserAnswer {
   label: AnswerLabel;
   note: string | null;
