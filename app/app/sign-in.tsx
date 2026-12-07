@@ -38,7 +38,8 @@ export default function SignInScreen() {
     try {
       const credentials = { email: email.trim(), password };
       const session = creating ? await register(credentials) : await login(credentials);
-      await updateSession({ token: session.access_token, user: session.user });
+      // A new sign-in starts clean: the device is added again after the profile step.
+      await updateSession({ token: session.access_token, user: session.user, device: null });
       router.push('/profile');
     } catch {
       setFailed(true);

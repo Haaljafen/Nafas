@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import * as api from '@/api';
-import { getSession } from '@/session';
+import { getSession, updateSession } from '@/session';
 import { fill, locales, renderIn } from '@/test-utils';
 
 import SignInScreen from '../../app/sign-in';
@@ -46,12 +46,14 @@ describe.each(['en', 'ar'] as const)('Sign in (%s)', (lang) => {
   });
 
   it('creates the account, saves the session and goes to Profile', async () => {
+    await updateSession({ device: { id: 'NF-OLD', name: 'Old', mode: 'room' } }); // from an earlier account on this phone
     await renderIn(lang, <SignInScreen />);
     await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'hajar@example.com');
     await fireEvent.changeText(screen.getByLabelText(L.auth.password), 'nafas-demo-2026');
     await fireEvent.press(screen.getByRole('button', { name: L.auth.tabCreate }));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/profile'));
     expect(getSession().token).toBe('mock-token-not-a-real-secret');
+    expect(getSession().device).toBeNull(); // Add device comes again after Profile
   });
 
   it('shows an error when sign-in fails', async () => {

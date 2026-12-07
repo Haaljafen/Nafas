@@ -62,3 +62,8 @@ function subscribe(listener: () => void) {
 export function useSession(): Session {
   return useSyncExternalStore(subscribe, getSession, getSession);
 }
+
+/** Signed in, profile done and a device added: the app opens on Home. Otherwise onboarding starts at Welcome. */
+export function isOnboarded(s: Session): boolean {
+  return Boolean(s.token && s.user?.condition && s.device);
+}
