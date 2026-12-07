@@ -39,7 +39,7 @@ describe.each(['en', 'ar'] as const)('Sign in (%s)', (lang) => {
   it('keeps the button disabled until email and an 8-character password are entered', async () => {
     const spy = jest.spyOn(api, 'register');
     await renderIn(lang, <SignInScreen />);
-    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'hajar@example.com');
+    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'user@example.com');
     await fireEvent.changeText(screen.getByLabelText(L.auth.password), 'short');
     await fireEvent.press(screen.getByRole('button', { name: L.auth.tabCreate }));
     expect(spy).not.toHaveBeenCalled();
@@ -48,7 +48,7 @@ describe.each(['en', 'ar'] as const)('Sign in (%s)', (lang) => {
   it('creates the account, saves the session and goes to Profile', async () => {
     await updateSession({ device: { id: 'NF-OLD', name: 'Old', mode: 'room' } }); // from an earlier account on this phone
     await renderIn(lang, <SignInScreen />);
-    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'hajar@example.com');
+    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'user@example.com');
     await fireEvent.changeText(screen.getByLabelText(L.auth.password), 'nafas-demo-2026');
     await fireEvent.press(screen.getByRole('button', { name: L.auth.tabCreate }));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/profile'));
@@ -60,7 +60,7 @@ describe.each(['en', 'ar'] as const)('Sign in (%s)', (lang) => {
     jest.spyOn(api, 'login').mockRejectedValue(new Error('401'));
     mockParams = { mode: 'signin' };
     await renderIn(lang, <SignInScreen />);
-    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'hajar@example.com');
+    await fireEvent.changeText(screen.getByLabelText(L.auth.email), 'user@example.com');
     await fireEvent.changeText(screen.getByLabelText(L.auth.password), 'nafas-demo-2026');
     await fireEvent.press(screen.getByRole('button', { name: L.auth.tabSignIn }));
     expect(await screen.findByText(L.auth.signInFailed)).toBeOnTheScreen();
