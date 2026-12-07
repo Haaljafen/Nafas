@@ -4,11 +4,11 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
-import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, ProfileUpdate, SosRequest, SosSent, User } from './types';
+import { mock, mockAddContact, mockContacts, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, Contact, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, NewContact, ProfileUpdate, SosRequest, SosSent, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
-export { getMockScenario, setMockScenario } from './mock';
+export { getMockScenario, resetMockContacts, setMockScenario } from './mock';
 export * from './types';
 
 const id = encodeURIComponent;
@@ -33,7 +33,22 @@ export function getEvent(eventId: string): Promise<EventDetail> {
 
 /** GET /contacts */
 export function getContacts(): Promise<ContactList> {
-  return useMock() ? mock('contacts') : request('GET', '/contacts');
+  return useMock() ? mockContacts() : request('GET', '/contacts');
+}
+
+/** POST /contacts — the contact gets an SMS and is pending until they confirm. */
+export function addContact(body: NewContact): Promise<Contact> {
+  if (useMock()) return mockAddContact(body);
+  return request('POST', '/contacts', body);
+}
+
+/** POST /contacts/{id}/resend — sends the confirmation SMS again. */
+export async function resendContactSms(contactId: string): Promise<Contact> {
+  if (useMock()) {
+    const found = (await mockContacts()).contacts.find((c) => c.id === contactId);
+    return found ?? mockWith('contact', { id: contactId });
+  }
+  return request('POST', `/contacts/${id(contactId)}/resend`);
 }
 
 /** POST /auth/login — stores the token for later calls. */

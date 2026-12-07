@@ -17,6 +17,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | me.json | `PUT /me/profile` (request `{ "condition": "asthma" }`; response = the user) | Your profile |
 | sos.json | `POST /sos` (request `{ "device_id": "nafas-sim-01" }`) | SOS (hold 3 s) |
 | feedback.json | `POST /events/{id}/feedback` (request `{ "correct": false, "label": "dust" }`; `label` is null when `correct` is true) | Event detail → "Was this right?" |
+| contact.json | `POST /contacts` (request `{ "name": "Mariam", "phone": "+97330000004", "email": null }`), `POST /contacts/{id}/resend` (no body; resends the confirmation SMS) | Emergency contacts → Add a contact, Resend SMS |
 
 Conventions:
 
@@ -39,7 +40,7 @@ Conventions:
 - `condition` is `asthma` | `allergy` | `copd` | `child` | `none` (`null` until the profile step is done). Sensitive conditions get earlier warnings.
 - For `POST` / `PUT`, the app's mock returns the example with the request's fields on top, as the API would echo them back.
 - History mock: `history.json` is moved to the requested `date`, so every day in the app has data. Event mock: `event.json` for its own id; other history events get the readings of the device-state example with the same decision.
-- Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts.
+- Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts. A new contact starts `pending` with `relation: null`; `phone` is E.164 (the app asks for the country code).
 - Anything from the simulator has `simulated: true`. Phone numbers and emails here are fake.
 
 | Reason code | English | | Advice code | English |
@@ -51,4 +52,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `POST /contacts`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when those screens are built: `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).

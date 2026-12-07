@@ -343,5 +343,28 @@
     "feedbackFailed": "Couldn’t send your answer. Please try again.",
     "corrected": "Thanks. You corrected this event.",
     "quoted": "“{{note}}”"
+  },
+  "contacts": {
+    "note": "Contacts are only alerted after they confirm by SMS.",
+    "confirmed": "Confirmed",
+    "waiting": "Waiting for confirmation",
+    "notReplied": "{{name}} hasn’t replied to the SMS yet.",
+    "resend": "Resend SMS",
+    "resent": "SMS sent again to {{name}}.",
+    "resendFailed": "Couldn’t resend the SMS. Please try again.",
+    "addTitle": "Add a contact",
+    "name": "Name",
+    "namePlaceholder": "e.g. Mariam",
+    "phone": "Phone",
+    "phonePlaceholder": "+973",
+    "email": "Email",
+    "emailPlaceholder": "Optional",
+    "add": "Add contact",
+    "phoneHint": "Use the full number with the country code, e.g. +973 3300 0000.",
+    "emailInvalid": "Check the email address.",
+    "added": "{{name}} will get an SMS to confirm.",
+    "addFailed": "Couldn’t add this contact. Please try again.",
+    "empty": "No contacts yet. Add someone who can help if the air turns bad.",
+    "failed": "Couldn’t load your contacts."
   }
 }

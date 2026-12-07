@@ -235,3 +235,10 @@ export interface Feedback {
   label: AnswerLabel | null;
   answered_at: string; // ISO 8601
 }
+
+/** POST /contacts request. The contact gets an SMS and stays pending until they confirm. */
+export interface NewContact {
+  name: string;
+  phone: string; // E.164
+  email: string | null;
+}

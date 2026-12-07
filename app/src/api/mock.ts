@@ -4,6 +4,7 @@
  */
 import answer from '@contract/api-examples/answer.json';
 import authLogin from '@contract/api-examples/auth-login.json';
+import contact from '@contract/api-examples/contact.json';
 import contacts from '@contract/api-examples/contacts.json';
 import device from '@contract/api-examples/device.json';
 import deviceStateCareful from '@contract/api-examples/device-state-careful.json';
@@ -16,13 +17,14 @@ import history from '@contract/api-examples/history.json';
 import me from '@contract/api-examples/me.json';
 import sos from '@contract/api-examples/sos.json';
 
-import type { AlertAck, AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, Feedback, History, PollutionClass, AdviceCode, ReasonCode, SosSent, User } from './types';
+import type { AlertAck, AuthSession, SavedAnswer, Contact, ContactList, Decision, Device, DeviceState, EventDetail, Feedback, History, NewContact, PollutionClass, AdviceCode, ReasonCode, SosSent, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
   history: history as History,
   event: event as EventDetail,
   contacts: contacts as ContactList,
+  contact: contact as Contact,
   authLogin: authLogin as AuthSession,
   me: me as User,
   device: device as Device,
@@ -102,4 +104,22 @@ export async function mockEvent(eventId: string): Promise<EventDetail> {
     advice_code,
     user_confirmed: null,
   };
+}
+
+// ─── Contacts added in this session (mock only; the API stores them) ────────
+let addedContacts: Contact[] = [];
+
+export async function mockContacts(): Promise<ContactList> {
+  const list = await mock('contacts');
+  return { contacts: [...list.contacts, ...JSON.parse(JSON.stringify(addedContacts))] };
+}
+
+export async function mockAddContact(body: NewContact): Promise<Contact> {
+  const saved = await mockWith('contact', { ...body, id: `ct-${100 + addedContacts.length}` });
+  addedContacts = [...addedContacts, saved];
+  return saved;
+}
+
+export function resetMockContacts(): void {
+  addedContacts = [];
 }
