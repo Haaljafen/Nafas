@@ -9,8 +9,9 @@ import deviceStateStay from '@contract/api-examples/device-state-stay.json';
 import deviceState from '@contract/api-examples/device-state.json';
 import event from '@contract/api-examples/event.json';
 import history from '@contract/api-examples/history.json';
+import me from '@contract/api-examples/me.json';
 
-import type { AuthSession, ContactList, Decision, DeviceState, EventDetail, History } from './types';
+import type { AuthSession, ContactList, Decision, DeviceState, EventDetail, History, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -18,11 +19,17 @@ export const mockData = {
   event: event as EventDetail,
   contacts: contacts as ContactList,
   authLogin: authLogin as AuthSession,
+  me: me as User,
 };
 
 /** Fresh copy each call, so a screen can never mutate the shared example. */
 export function mock<K extends keyof typeof mockData>(key: K): Promise<(typeof mockData)[K]> {
   return Promise.resolve(JSON.parse(JSON.stringify(mockData[key])));
+}
+
+/** For POST/PUT: the example with the request's fields on top, as the API would echo them back. */
+export function mockWith<K extends keyof typeof mockData>(key: K, patch: Partial<(typeof mockData)[K]>): Promise<(typeof mockData)[K]> {
+  return mock(key).then((value) => ({ ...value, ...patch }));
 }
 
 // ─── Device state scenarios (dev switch in Settings → Developer) ─────────────

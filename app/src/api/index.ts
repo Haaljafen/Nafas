@@ -4,8 +4,8 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock, mockDeviceState } from './mock';
-import type { AuthSession, ContactList, DeviceState, EventDetail, History, LoginRequest } from './types';
+import { mock, mockDeviceState, mockWith } from './mock';
+import type { AuthSession, ContactList, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -48,4 +48,9 @@ export async function register(credentials: LoginRequest): Promise<AuthSession> 
   const session = useMock() ? await mock('authLogin') : await request<AuthSession>('POST', '/auth/register', credentials);
   setAuthToken(session.access_token);
   return session;
+}
+
+/** PUT /me/profile — the condition sets how early Nafas warns. */
+export function updateProfile(profile: ProfileUpdate): Promise<User> {
+  return useMock() ? mockWith('me', profile) : request('PUT', '/me/profile', profile);
 }

@@ -133,7 +133,8 @@ export interface ContactList {
   contacts: Contact[];
 }
 
-export type Condition = 'asthma' | 'allergy' | 'copd' | 'child' | 'none';
+export const CONDITIONS = ['asthma', 'allergy', 'copd', 'child', 'none'] as const;
+export type Condition = (typeof CONDITIONS)[number];
 
 export interface User {
   id: string;
@@ -148,6 +149,11 @@ export interface AuthSession {
   token_type: 'bearer';
   expires_in: number; // seconds
   user: User;
+}
+
+/** PUT /me/profile request. Response: User — me.json */
+export interface ProfileUpdate {
+  condition: Condition;
 }
 
 export interface LoginRequest {

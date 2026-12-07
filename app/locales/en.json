@@ -79,7 +79,8 @@
   "action": {
     "call999": "Call 999",
     "imOk": "I’m OK",
-    "back": "Back"
+    "back": "Back",
+    "continue": "Continue"
   },
   "home": {
     "online": "Online",
@@ -156,5 +157,35 @@
     "newHere": "New to Nafas?",
     "signInFailed": "Couldn’t sign in. Check your email and password and try again.",
     "createFailed": "Couldn’t create your account. Please try again."
+  },
+  "profile": {
+    "title": "Your profile",
+    "subtitle": "Who is Nafas watching the air for?",
+    "condition": "Condition",
+    "noteStrong": "Sensitive profiles get earlier warnings.",
+    "note": "Nafas will tell you to be careful sooner.",
+    "failed": "Couldn’t save your profile. Please try again."
+  },
+  "condition": {
+    "asthma": {
+      "label": "Asthma",
+      "hint": "Wheezing, tight chest, inhaler"
+    },
+    "allergy": {
+      "label": "Allergy",
+      "hint": "Dust, pollen, strong smells"
+    },
+    "copd": {
+      "label": "COPD",
+      "hint": "Long-term lung condition"
+    },
+    "child": {
+      "label": "Child",
+      "hint": "Setting up for a young child"
+    },
+    "none": {
+      "label": "None",
+      "hint": "Just want to know the air"
+    }
   }
 }

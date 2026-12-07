@@ -34,6 +34,7 @@ export default function RootLayout() {
       >
         <Stack.Screen name="welcome" />
         <Stack.Screen name="sign-in" />
+        <Stack.Screen name="profile" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" options={{ headerShown: true }} />
         <Stack.Screen name="ask" options={{ headerShown: true, presentation: 'modal' }} />

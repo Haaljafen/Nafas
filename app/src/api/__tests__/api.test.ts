@@ -34,6 +34,7 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     ['getEvent', () => api.getEvent('evt-20261207-2015'), 'event.json'],
     ['getContacts', () => api.getContacts(), 'contacts.json'],
     ['login', () => api.login({ email: 'a@example.com', password: 'x' }), 'auth-login.json'],
+    ['updateProfile', () => api.updateProfile({ condition: 'asthma' }), 'me.json'],
   ])('%s returns the contract example', async (_name, call, file) => {
     const fetchSpy = jest.spyOn(global, 'fetch');
     expect(await call()).toEqual(readExample(file));
@@ -61,6 +62,10 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     jest.isolateModules(() => {
       expect(require('@/api/mock').getMockScenario()).toBe('Leave');
     });
+  });
+
+  it('echoes the request on top of the example for writes', async () => {
+    expect((await api.updateProfile({ condition: 'child' })).condition).toBe('child');
   });
 
   it('returns a copy, not the shared example', async () => {
@@ -98,6 +103,14 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
     await api.getContacts();
     const headers = (fetchSpy.mock.calls[1][1] as RequestInit).headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer mock-token-not-a-real-secret');
+  });
+
+  it.each([
+    ['PUT', '/me/profile', () => api.updateProfile({ condition: 'copd' }), { condition: 'copd' }],
+  ] as const)('%s %s sends the request body', async (method, path, call, body) => {
+    const fetchSpy = okResponse({});
+    await call();
+    expect(fetchSpy).toHaveBeenCalledWith(`http://api.test${path}`, expect.objectContaining({ method, body: JSON.stringify(body) }));
   });
 
   it('throws ApiError when the base URL is missing', async () => {
