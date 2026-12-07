@@ -5,18 +5,19 @@ import { useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import i18n, { initI18n } from '@/i18n';
+import { loadSession } from '@/session';
 import { colors, fontAssets, fontFamily } from '@/theme';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
-  const [i18nReady, setI18nReady] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    initI18n().finally(() => setI18nReady(true));
+    Promise.allSettled([initI18n(), loadSession()]).finally(() => setReady(true));
   }, []);
 
   // A font failure falls back to the system font rather than blocking the app.
-  if (!(fontsLoaded || fontError) || !i18nReady) return null;
+  if (!(fontsLoaded || fontError) || !ready) return null;
 
   return (
     <I18nextProvider i18n={i18n}>
@@ -32,6 +33,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="welcome" />
+        <Stack.Screen name="sign-in" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" options={{ headerShown: true }} />
         <Stack.Screen name="ask" options={{ headerShown: true, presentation: 'modal' }} />

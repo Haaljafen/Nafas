@@ -7,3 +7,7 @@ export { ReadingChip } from './ReadingChip';
 export { SimulatedBadge } from './SimulatedBadge';
 export { TabBar } from './TabBar';
 export { Text } from './Text';
+export { ScreenHeader } from './ScreenHeader';
+export { SegmentedControl } from './SegmentedControl';
+export { StepProgress } from './StepProgress';
+export { TextField, type TextFieldHandle } from './TextField';

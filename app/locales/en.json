@@ -78,7 +78,8 @@
   },
   "action": {
     "call999": "Call 999",
-    "imOk": "I’m OK"
+    "imOk": "I’m OK",
+    "back": "Back"
   },
   "home": {
     "online": "Online",
@@ -135,5 +136,25 @@
     "subtitle": "A small sensor and app that names what’s in the air and gives you one clear decision.",
     "haveAccount": "Already have an account?",
     "signIn": "Sign in"
+  },
+  "onboarding": {
+    "step": "Step {{step}} of {{total}}"
+  },
+  "auth": {
+    "title": "Sign in or create an account",
+    "createTitle": "Create your account",
+    "createSubtitle": "So your settings and emergency contacts stay with you.",
+    "signInTitle": "Welcome back",
+    "signInSubtitle": "Sign in to see your air and your contacts.",
+    "tabSignIn": "Sign in",
+    "tabCreate": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordRule": "At least {{count}} characters",
+    "newHere": "New to Nafas?",
+    "signInFailed": "Couldn’t sign in. Check your email and password and try again.",
+    "createFailed": "Couldn’t create your account. Please try again."
   }
 }

@@ -25,14 +25,14 @@ describe.each(['en', 'ar'] as const)('Welcome (%s)', (lang) => {
 
   it('picking a language saves it and goes on to Sign in', async () => {
     await renderIn(lang, <WelcomeScreen />);
-    fireEvent.press(screen.getByText('العربية'));
+    await fireEvent.press(screen.getByText('العربية'));
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/sign-in'));
     expect(setLanguage).toHaveBeenCalledWith('ar');
   });
 
   it('"Sign in" opens the sign-in tab', async () => {
     await renderIn(lang, <WelcomeScreen />);
-    fireEvent.press(screen.getByText(L.welcome.signIn));
+    await fireEvent.press(screen.getByText(L.welcome.signIn));
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/sign-in', params: { mode: 'signin' } });
   });
 });
