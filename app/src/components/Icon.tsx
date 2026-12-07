@@ -1,9 +1,11 @@
 /** Line icons copied from the design (24×24 viewBox, round caps). */
-import Svg, { Circle, Path } from 'react-native-svg';
+import { I18nManager } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 type Shape =
   | { d: string; filled?: boolean }
-  | { cx: number; cy: number; r: number; filled?: boolean };
+  | { cx: number; cy: number; r: number; filled?: boolean }
+  | { x: number; y: number; width: number; height: number; rx: number };
 
 const ICONS = {
   // Decisions
@@ -98,6 +100,30 @@ const ICONS = {
     { d: 'M2.5 7.5a10 10 0 0 1 2.3-3.6' },
     { d: 'M21.5 7.5a10 10 0 0 0-2.3-3.6' },
   ],
+  // Onboarding, forms, lists
+  chevronBack: [{ d: 'M15 5l-7 7 7 7' }],
+  chevronForward: [{ d: 'M9 5l7 7-7 7' }],
+  globe: [
+    { cx: 12, cy: 12, r: 8.5 },
+    { d: 'M3.5 12h17' },
+    { d: 'M12 3.5c2.4 2.4 3.5 5.3 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.3-3.5-8.5s1.1-6.1 3.5-8.5z' },
+  ],
+  mail: [{ x: 3, y: 5.5, width: 18, height: 13, rx: 2 }, { d: 'M3.5 7l8.5 6 8.5-6' }],
+  lock: [{ x: 4.5, y: 10.5, width: 15, height: 10, rx: 2 }, { d: 'M8 10.5V7.5a4 4 0 0 1 8 0v3' }],
+  bell: [{ d: 'M12 3.5a6 6 0 0 1 6 6v4l1.8 3H4.2L6 13.5v-4a6 6 0 0 1 6-6z' }, { d: 'M10 19.5a2 2 0 0 0 4 0' }],
+  qr: [
+    { x: 3.5, y: 3.5, width: 6.5, height: 6.5, rx: 1 },
+    { x: 14, y: 3.5, width: 6.5, height: 6.5, rx: 1 },
+    { x: 3.5, y: 14, width: 6.5, height: 6.5, rx: 1 },
+    { d: 'M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19h1.5M19 14h1.5' },
+  ],
+  close: [{ d: 'M6 6l12 12M18 6L6 18' }],
+  nothing: [{ cx: 12, cy: 12, r: 9 }, { d: 'M8.5 12h7' }],
+  unsure: [{ cx: 12, cy: 12, r: 9 }, { d: 'M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.3-2.4 3.6' }, { d: 'M12 17v.1' }],
+  message: [{ d: 'M4 5.5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4.5 3.5v-3.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1z' }],
+  plus: [{ d: 'M12 5v14M5 12h14' }],
+  moon: [{ d: 'M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z' }],
+  signOut: [{ d: 'M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4' }, { d: 'M15 8l4 4-4 4' }, { d: 'M19 12H9.5' }],
   logo: [
     { d: 'M3 8.5c3-2.5 6 2.5 9 0s6-2.5 9 0' },
     { d: 'M3 13c3-2.5 6 2.5 9 0s6-2.5 9 0' },
@@ -107,12 +133,20 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
+type Props = {
+  name: IconName;
+  size?: number;
+  color: string;
+  strokeWidth?: number;
+  /** Mirror in right-to-left layouts (arrows and chevrons that point "forward" or "back"). */
+  flipRTL?: boolean;
+};
 
 /** Decorative by default: put the meaning in nearby text or an accessibilityLabel. */
-export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
+export function Icon({ name, size = 24, color, strokeWidth = 2, flipRTL = false }: Props) {
   return (
     <Svg
+      style={flipRTL && I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined}
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -127,6 +161,8 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
       {(ICONS[name] as Shape[]).map((s, i) =>
         'd' in s ? (
           <Path key={i} d={s.d} />
+        ) : 'width' in s ? (
+          <Rect key={i} x={s.x} y={s.y} width={s.width} height={s.height} rx={s.rx} />
         ) : (
           <Circle
             key={i}

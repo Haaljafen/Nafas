@@ -137,7 +137,12 @@ export const typography = {
   decision: { size: 76, lineHeight: 76, weight: 'bold', letterSpacing: -1.5 }, // Home card word
   decisionCompact: { size: 56, lineHeight: 56, weight: 'bold', letterSpacing: -1.5 }, // component sheet card
   alertTitle: { size: 54, lineHeight: 57, weight: 'bold', letterSpacing: -1 }, // "Leave now"
+  hero: { size: 38, lineHeight: 44, weight: 'bold', letterSpacing: -0.5 }, // Welcome headline
+  title: { size: 30, lineHeight: 36, weight: 'bold' }, // onboarding step titles
+  eventDecision: { size: 34, lineHeight: 36, weight: 'bold' }, // decision word on Event detail
   screenTitle: { size: 26, lineHeight: 32, weight: 'bold' },
+  sheetTitle: { size: 25, lineHeight: 30, weight: 'bold' }, // "What do you see or smell?"
+  lead: { size: 17, lineHeight: 25, weight: 'regular' }, // intro paragraphs
   value: { size: 22, lineHeight: 28, weight: 'bold' }, // reading chip number
   cardType: { size: 19, lineHeight: 25, weight: 'semibold' }, // "Smoke or mist" on the card
   reason: { size: 18, lineHeight: 24, weight: 'semibold' },

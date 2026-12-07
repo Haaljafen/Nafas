@@ -129,5 +129,11 @@
     "secondary": "Secondary",
     "danger": "Danger",
     "liveData": "Device state from the API layer"
+  },
+  "welcome": {
+    "title": "Know when the air is safe to breathe",
+    "subtitle": "A small sensor and app that names what’s in the air and gives you one clear decision.",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in"
   }
 }

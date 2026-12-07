@@ -31,6 +31,7 @@ export default function RootLayout() {
           headerTitleStyle: { fontFamily: fontFamily(i18n.language, 'bold'), color: colors.ink },
         }}
       >
+        <Stack.Screen name="welcome" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="settings" options={{ headerShown: true }} />
         <Stack.Screen name="ask" options={{ headerShown: true, presentation: 'modal' }} />
