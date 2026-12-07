@@ -38,7 +38,7 @@ export default function RootLayout() {
         <Stack.Screen name="add-device" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="event/[id]" />
-        <Stack.Screen name="settings" options={{ headerShown: true }} />
+        <Stack.Screen name="settings" />
         <Stack.Screen
           name="ask"
           options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}

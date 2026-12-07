@@ -242,3 +242,15 @@ export interface NewContact {
   phone: string; // E.164
   email: string | null;
 }
+
+/** GET /me/settings — settings.json. PUT /me/settings takes any subset and returns the whole object. */
+export interface Settings {
+  language: 'en' | 'ar';
+  night_mode: boolean;
+  night_start: string; // HH:MM, the device's local time
+  night_end: string;
+  dim_device_light: boolean;
+  /** At night only Leave alerts make a sound. */
+  night_serious_only: boolean;
+  morning_summary: boolean;
+}

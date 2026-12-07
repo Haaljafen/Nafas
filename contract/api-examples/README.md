@@ -18,6 +18,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | sos.json | `POST /sos` (request `{ "device_id": "nafas-sim-01" }`) | SOS (hold 3 s) |
 | feedback.json | `POST /events/{id}/feedback` (request `{ "correct": false, "label": "dust" }`; `label` is null when `correct` is true) | Event detail → "Was this right?" |
 | contact.json | `POST /contacts` (request `{ "name": "Mariam", "phone": "+97330000004", "email": null }`), `POST /contacts/{id}/resend` (no body; resends the confirmation SMS) | Emergency contacts → Add a contact, Resend SMS |
+| settings.json | `GET /me/settings`, `PUT /me/settings` (request: any subset, e.g. `{ "morning_summary": false }`; response: the whole object) | Settings |
 
 Conventions:
 
@@ -52,4 +53,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when that page is built: `GET /live/{token}` (live-link page).

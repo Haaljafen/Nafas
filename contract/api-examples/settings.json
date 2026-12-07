@@ -1,0 +1,9 @@
+{
+  "language": "en",
+  "night_mode": true,
+  "night_start": "22:00",
+  "night_end": "06:00",
+  "dim_device_light": true,
+  "night_serious_only": true,
+  "morning_summary": true
+}

@@ -110,7 +110,28 @@
     "sos": "SOS"
   },
   "settings": {
-    "title": "Settings"
+    "title": "Settings",
+    "language": "Language",
+    "nightTitle": "Night mode",
+    "night": "Night mode",
+    "nightHours": "{{start}} – {{end}}",
+    "dim": "Dim the device light",
+    "seriousOnly": "Only serious alerts at night",
+    "seriousOnlyHint": "Leave alerts still wake you",
+    "morning": "Morning summary",
+    "morningHint": "A short note on last night’s air at 07:00",
+    "device": "Device",
+    "deviceName": "Name",
+    "deviceId": "Device ID",
+    "mode": "Mode",
+    "status": "Status",
+    "dataSource": "Data source",
+    "sensor": "Nafas sensor",
+    "signOut": "Sign out",
+    "signOutConfirm": "Sign out of Nafas?",
+    "signOutBody": "Your contacts and settings stay saved in your account.",
+    "cancel": "Cancel",
+    "saveFailed": "Couldn’t save this setting. Please try again."
   },
   "placeholder": {
     "comingSoon": "Coming soon."

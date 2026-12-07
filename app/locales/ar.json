@@ -110,7 +110,28 @@
     "sos": "SOS"
   },
   "settings": {
-    "title": "الإعدادات"
+    "title": "الإعدادات",
+    "language": "اللغة",
+    "nightTitle": "الوضع الليلي",
+    "night": "الوضع الليلي",
+    "nightHours": "{{start}} – {{end}}",
+    "dim": "تخفيف ضوء الجهاز",
+    "seriousOnly": "التنبيهات الخطيرة فقط ليلًا",
+    "seriousOnlyHint": "تنبيهات المغادرة توقظك دائمًا",
+    "morning": "ملخّص الصباح",
+    "morningHint": "ملاحظة قصيرة عن هواء الليلة الماضية الساعة 07:00",
+    "device": "الجهاز",
+    "deviceName": "الاسم",
+    "deviceId": "معرّف الجهاز",
+    "mode": "الوضع",
+    "status": "الحالة",
+    "dataSource": "مصدر البيانات",
+    "sensor": "مستشعر نَفَس",
+    "signOut": "تسجيل الخروج",
+    "signOutConfirm": "تسجيل الخروج من نَفَس؟",
+    "signOutBody": "تبقى جهات اتصالك وإعداداتك محفوظة في حسابك.",
+    "cancel": "إلغاء",
+    "saveFailed": "تعذّر حفظ هذا الإعداد. حاول مجددًا."
   },
   "placeholder": {
     "comingSoon": "قريبًا."

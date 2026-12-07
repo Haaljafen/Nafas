@@ -4,11 +4,11 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock, mockAddContact, mockContacts, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
-import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, Contact, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, NewContact, ProfileUpdate, SosRequest, SosSent, User } from './types';
+import { mock, mockAddContact, mockContacts, mockSettings, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, Contact, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, NewContact, ProfileUpdate, Settings, SosRequest, SosSent, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
-export { getMockScenario, resetMockContacts, setMockScenario } from './mock';
+export { getMockScenario, resetMockContacts, resetMockSettings, setMockScenario } from './mock';
 export * from './types';
 
 const id = encodeURIComponent;
@@ -103,4 +103,14 @@ export function sendSos(body: SosRequest): Promise<SosSent> {
 export function sendFeedback(eventId: string, body: FeedbackRequest): Promise<Feedback> {
   if (useMock()) return mockWith('feedback', { ...body, event_id: eventId, answered_at: new Date().toISOString() });
   return request('POST', `/events/${id(eventId)}/feedback`, body);
+}
+
+/** GET /me/settings */
+export function getSettings(): Promise<Settings> {
+  return useMock() ? mockSettings() : request('GET', '/me/settings');
+}
+
+/** PUT /me/settings — any subset; returns the whole object. */
+export function updateSettings(patch: Partial<Settings>): Promise<Settings> {
+  return useMock() ? mockSettings(patch) : request('PUT', '/me/settings', patch);
 }

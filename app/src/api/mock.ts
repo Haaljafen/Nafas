@@ -15,9 +15,10 @@ import event from '@contract/api-examples/event.json';
 import feedback from '@contract/api-examples/feedback.json';
 import history from '@contract/api-examples/history.json';
 import me from '@contract/api-examples/me.json';
+import settings from '@contract/api-examples/settings.json';
 import sos from '@contract/api-examples/sos.json';
 
-import type { AlertAck, AuthSession, SavedAnswer, Contact, ContactList, Decision, Device, DeviceState, EventDetail, Feedback, History, NewContact, PollutionClass, AdviceCode, ReasonCode, SosSent, User } from './types';
+import type { AlertAck, AuthSession, SavedAnswer, Contact, ContactList, Decision, Device, DeviceState, EventDetail, Feedback, History, NewContact, PollutionClass, AdviceCode, ReasonCode, Settings, SosSent, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -31,6 +32,7 @@ export const mockData = {
   answer: answer as SavedAnswer,
   eventOk: eventOk as AlertAck,
   sos: sos as SosSent,
+  settings: settings as Settings,
   feedback: feedback as Feedback,
 };
 
@@ -122,4 +124,16 @@ export async function mockAddContact(body: NewContact): Promise<Contact> {
 
 export function resetMockContacts(): void {
   addedContacts = [];
+}
+
+// ─── Settings changed in this session (mock only) ───────────────────────────
+let settingsPatch: Partial<Settings> = {};
+
+export async function mockSettings(patch: Partial<Settings> = {}): Promise<Settings> {
+  settingsPatch = { ...settingsPatch, ...patch };
+  return { ...(await mock('settings')), ...settingsPatch };
+}
+
+export function resetMockSettings(): void {
+  settingsPatch = {};
 }
