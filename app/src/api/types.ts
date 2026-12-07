@@ -109,8 +109,18 @@ export interface SavedAnswer {
   simulated: boolean;
 }
 
+/** POST /events/{id}/ok — "I'm OK" on the serious alert stops the countdown to contacts. event-ok.json */
+export interface AlertAck {
+  event_id: string;
+  acknowledged_at: string; // ISO 8601
+  /** True if the countdown had already run out and contacts were told before the user answered. */
+  contacts_notified: boolean;
+}
+
 /** GET /devices/{id}/state — device-state.json */
 export interface DeviceState extends Assessment {
+  /** The open event behind a Careful / Leave decision ("I'm OK" acknowledges it); null when there is none. */
+  event_id: string | null;
   device: DeviceRef & { online: boolean };
   model_version: string;
   simulated: boolean;

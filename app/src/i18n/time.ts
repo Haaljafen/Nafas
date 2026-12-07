@@ -8,3 +8,17 @@ export function updatedAgo(t: TFunction, iso: string, now = Date.now()): string 
   if (seconds < 86_400) return t('time.updatedHours', { count: Math.floor(seconds / 3600) });
   return t('time.updatedDays', { count: Math.floor(seconds / 86_400) });
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "20:15": 24-hour clock in the phone's time zone, Western digits in both languages (as in the design). */
+export function clockTime(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** "1:45" for a countdown in seconds. */
+export function minutesSeconds(totalSeconds: number): string {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  return `${Math.floor(s / 60)}:${pad(s % 60)}`;
+}

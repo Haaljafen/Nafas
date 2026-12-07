@@ -71,6 +71,10 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     expect(saved).toMatchObject({ ...readExample('answer.json'), label: 'dust', device_id: 'NF-1', answered_at: expect.any(String) });
   });
 
+  it('acknowledgeAlert returns event-ok.json for that event', async () => {
+    expect(await api.acknowledgeAlert('evt-20261207-2015')).toMatchObject({ ...readExample('event-ok.json'), acknowledged_at: expect.any(String) });
+  });
+
   it('echoes the request on top of the example for writes', async () => {
     expect((await api.updateProfile({ condition: 'child' })).condition).toBe('child');
   });
@@ -122,6 +126,12 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
     expect(fetchSpy).toHaveBeenCalledWith(`http://api.test${path}`, expect.objectContaining({ method, body: JSON.stringify(body) }));
   });
 
+  it('POST /events/{id}/ok has no body', async () => {
+    const fetchSpy = okResponse({});
+    await api.acknowledgeAlert('evt-1');
+    expect(fetchSpy).toHaveBeenCalledWith('http://api.test/events/evt-1/ok', expect.objectContaining({ method: 'POST', body: undefined }));
+  });
+
   it('throws ApiError when the base URL is missing', async () => {
     setConfig(false, '');
     await expect(api.getContacts()).rejects.toMatchObject({ name: 'ApiError', status: null });
@@ -149,6 +159,12 @@ describe('contract examples use the agreed values', () => {
 
   it('the three Home examples cover Stay, Careful and Leave', () => {
     expect([stay.decision, careful.decision, state.decision]).toEqual(['Stay', 'Careful', 'Leave']);
+  });
+
+  it('Careful and Leave carry their open event; Stay has none', () => {
+    expect(stay.event_id).toBeNull();
+    expect(typeof careful.event_id).toBe('string');
+    expect(state.event_id).toBe(event.id);
   });
 
   it('pollution types are clean / dust / smoke / smell / stuffy', () => {

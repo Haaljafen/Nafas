@@ -230,5 +230,20 @@
     "stuffy": "Stuffy room",
     "clean": "Nothing",
     "unsure": "Not sure"
+  },
+  "alert": {
+    "title": "Leave now",
+    "detected": {
+      "smoke": "– smoke detected",
+      "dust": "– dust detected",
+      "smell": "– gas or a strong smell",
+      "stuffy": "– the air is stuffy",
+      "clean": "– the air is not safe"
+    },
+    "body": "{{reason}} in {{place}}. {{advice}}",
+    "countdown": "Your contacts will be told in {{time}} if you don't respond",
+    "contactsTold": "Your contacts have been told. Tap “I’m OK” to let them know you’re safe.",
+    "neverDials": "Calling is always your choice. Nafas never dials for you.",
+    "okFailed": "Couldn’t reach Nafas. Try “I’m OK” again."
   }
 }

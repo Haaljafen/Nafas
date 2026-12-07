@@ -13,6 +13,7 @@ One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_P
 | auth-login.json | `POST /auth/login`, `POST /auth/register` (same response) | Sign in / Create account |
 | device.json | `POST /devices` (request `{ "device_id": "NF-2048-BH", "name": "Bedroom", "mode": "room" }`), `GET /devices/{id}` | Add device, Settings → Device |
 | answer.json | `POST /devices/{id}/answers` (request `{ "label": "stuffy", "note": null }`) | "What do you see or smell?" |
+| event-ok.json | `POST /events/{id}/ok` (no body) | Serious alert → "I'm OK" |
 | me.json | `PUT /me/profile` (request `{ "condition": "asthma" }`; response = the user) | Your profile |
 
 Conventions:
@@ -29,6 +30,7 @@ Conventions:
   | `co2` (ppm) | < 1000 | 1000–1500 | > 1500 |
   | `pm25` (µg/m³) | ≤ 35 | > 35 and ≤ 75 (36–75) | > 75 |
   | `voc` (index) | ≤ 150 | > 150 and ≤ 250 (151–250) | > 250 |
+- `event_id` in device-state: the open event behind a Careful / Leave decision (`null` for Stay). The app shows the serious alert once per Leave event and sends "I'm OK" for it; the API tells contacts if there is no "I'm OK" within 2 minutes (issue #21).
 - `likely_source`: `null` | `bakhoor` | `vape` | `cooking` | `perfume`. The app adds it after the pollution type ("Smoke or mist · bakhoor") only when it is not null.
 - `answer.label` is what the user picked in "What do you see or smell?": a pollution class (`Nothing` → `clean`) or `unsure` (`Not sure`, not used for training).
 - Device `mode` is `room` (Room monitor) or `on_the_go` (On the go).
@@ -46,4 +48,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when those screens are built: `POST /events/{id}/ok` (I'm OK), `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).
+Still to add, when those screens are built: `POST /events/{id}/feedback` (Was this right?), `POST /contacts`, `POST /sos`, `GET`/`PUT /me/settings`, `GET /live/{token}` (live-link page).

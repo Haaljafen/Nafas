@@ -5,7 +5,7 @@
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
 import { mock, mockDeviceState, mockWith } from './mock';
-import type { AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -70,4 +70,10 @@ export function getDevice(deviceId: string): Promise<Device> {
 export function sendAnswer(deviceId: string, body: AnswerRequest): Promise<SavedAnswer> {
   if (useMock()) return mockWith('answer', { ...body, device_id: deviceId, answered_at: new Date().toISOString() });
   return request('POST', `/devices/${id(deviceId)}/answers`, body);
+}
+
+/** POST /events/{id}/ok — "I'm OK" on the serious alert; stops the countdown to contacts. */
+export function acknowledgeAlert(eventId: string): Promise<AlertAck> {
+  if (useMock()) return mockWith('eventOk', { event_id: eventId, acknowledged_at: new Date().toISOString() });
+  return request('POST', `/events/${id(eventId)}/ok`);
 }

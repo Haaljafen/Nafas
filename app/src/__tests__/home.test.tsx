@@ -4,6 +4,7 @@ import i18next from 'i18next';
 import path from 'path';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 
+import { resetAlerts } from '@/alerts';
 import type { DeviceState } from '@/api';
 import { useDeviceState } from '@/hooks/useDeviceState';
 
@@ -12,9 +13,10 @@ import ar from '../../locales/ar.json';
 import en from '../../locales/en.json';
 
 jest.mock('@/hooks/useDeviceState', () => ({ useDeviceState: jest.fn() }));
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -27,7 +29,11 @@ const example = (file: string): DeviceState => ({
   ...JSON.parse(fs.readFileSync(path.join(EXAMPLES, file), 'utf8')),
   updated_at: new Date(NOW - 10_000).toISOString(),
 });
-beforeEach(() => jest.spyOn(Date, 'now').mockReturnValue(NOW));
+beforeEach(() => {
+  jest.spyOn(Date, 'now').mockReturnValue(NOW);
+  mockPush.mockClear();
+  resetAlerts();
+});
 afterEach(() => jest.restoreAllMocks());
 
 const i18n = i18next.createInstance();
@@ -85,6 +91,16 @@ describe.each(['en', 'ar'] as const)('Home (%s)', (lang) => {
   it('shows a waiting message when the first load fails', async () => {
     await renderHome(null, lang, new Error('offline'));
     expect(screen.getByText(L.home.cannotConnect)).toBeOnTheScreen();
+  });
+
+  it('opens the serious alert once per Leave event, never for Stay or Careful', async () => {
+    await renderHome(example('device-state-stay.json'), lang);
+    await renderHome(example('device-state-careful.json'), lang);
+    expect(mockPush).not.toHaveBeenCalled();
+    await renderHome(example('device-state.json'), lang);
+    expect(mockPush).toHaveBeenCalledWith('/alert');
+    await renderHome(example('device-state.json'), lang);
+    expect(mockPush).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the last state and warns when an update fails', async () => {

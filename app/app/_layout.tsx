@@ -42,6 +42,10 @@ export default function RootLayout() {
           name="ask"
           options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
         />
+        <Stack.Screen
+          name="alert"
+          options={{ presentation: 'fullScreenModal', gestureEnabled: false, contentStyle: { backgroundColor: colors.alertBg } }}
+        />
         <Stack.Screen name="dev/preview" options={{ headerShown: true }} />
       </Stack>
     </I18nextProvider>

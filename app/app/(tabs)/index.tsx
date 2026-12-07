@@ -1,9 +1,11 @@
 /** Home: live air status for the user's device (design frames 5a–5c, AR · Home). */
 import { Link, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { markAlertShown, shouldShowAlert } from '@/alerts';
 import { type AdviceCode, type Decision, type DeviceState, LEVELED_READINGS } from '@/api';
 import { Button, DecisionCard, Icon, type IconName, ReadingChip, SimulatedBadge, Text } from '@/components';
 import { useDeviceState } from '@/hooks/useDeviceState';
@@ -27,6 +29,14 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { state, error } = useDeviceState(useDeviceId());
+
+  // Leave opens the full-screen serious alert, once per event, while the app is open.
+  useEffect(() => {
+    if (shouldShowAlert(state)) {
+      markAlertShown(state.event_id);
+      router.push('/alert');
+    }
+  }, [state, router]);
 
   if (!state) {
     return (
