@@ -11,11 +11,12 @@ import deviceStateStay from '@contract/api-examples/device-state-stay.json';
 import deviceState from '@contract/api-examples/device-state.json';
 import eventOk from '@contract/api-examples/event-ok.json';
 import event from '@contract/api-examples/event.json';
+import feedback from '@contract/api-examples/feedback.json';
 import history from '@contract/api-examples/history.json';
 import me from '@contract/api-examples/me.json';
 import sos from '@contract/api-examples/sos.json';
 
-import type { AlertAck, AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, History, SosSent, User } from './types';
+import type { AlertAck, AuthSession, SavedAnswer, ContactList, Decision, Device, DeviceState, EventDetail, Feedback, History, PollutionClass, AdviceCode, ReasonCode, SosSent, User } from './types';
 
 export const mockData = {
   deviceState: deviceState as DeviceState,
@@ -28,6 +29,7 @@ export const mockData = {
   answer: answer as SavedAnswer,
   eventOk: eventOk as AlertAck,
   sos: sos as SosSent,
+  feedback: feedback as Feedback,
 };
 
 /** Fresh copy each call, so a screen can never mutate the shared example. */
@@ -64,4 +66,40 @@ export function mockDeviceState(now = Date.now()): Promise<DeviceState> {
   const state: DeviceState = JSON.parse(JSON.stringify(MOCK_SCENARIOS[scenario]));
   state.updated_at = new Date(Math.floor(now / REPORT_EVERY_MS) * REPORT_EVERY_MS).toISOString();
   return Promise.resolve(state);
+}
+
+// ─── History and events ──────────────────────────────────────────────────────
+const EXAMPLE_DAY = mockData.history.date;
+
+/** history.json moved to the requested day, so every day in the strip has data. */
+export function mockHistory(date?: string): Promise<History> {
+  const day = date ?? EXAMPLE_DAY;
+  return Promise.resolve(JSON.parse(JSON.stringify(mockData.history).split(EXAMPLE_DAY).join(day)));
+}
+
+const CODES_FOR_TYPE: Record<PollutionClass, [ReasonCode, AdviceCode]> = {
+  clean: ['air_clean', 'none_needed'],
+  dust: ['dust_high', 'close_windows'],
+  smoke: ['pm_rising', 'leave_room_inhaler'],
+  smell: ['gas_high', 'avoid_source'],
+  stuffy: ['co2_high', 'ventilate'],
+};
+
+/** event.json for its own id; any other history event gets readings from the example for its decision. */
+export async function mockEvent(eventId: string): Promise<EventDetail> {
+  const detail = await mock('event');
+  if (eventId === detail.id) return detail;
+  const item = mockData.history.events.find((e) => e.id === eventId);
+  if (!item) return { ...detail, id: eventId };
+  const example = item.decision === 'Leave' ? detail : MOCK_SCENARIOS[item.decision];
+  const [reason_code, advice_code] = CODES_FOR_TYPE[item.type];
+  return {
+    ...detail,
+    ...JSON.parse(JSON.stringify({ readings: example.readings, levels: example.levels, rising: example.rising })),
+    ...item,
+    id: eventId,
+    reason_code,
+    advice_code,
+    user_confirmed: null,
+  };
 }

@@ -4,8 +4,8 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock, mockDeviceState, mockWith } from './mock';
-import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, History, LoginRequest, ProfileUpdate, SosRequest, SosSent, User } from './types';
+import { mock, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, ProfileUpdate, SosRequest, SosSent, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
 export { getMockScenario, setMockScenario } from './mock';
@@ -21,14 +21,14 @@ export function getDeviceState(deviceId: string): Promise<DeviceState> {
 
 /** GET /devices/{id}/history?date=YYYY-MM-DD — one local day; today when date is omitted. */
 export function getHistory(deviceId: string, date?: string): Promise<History> {
-  if (useMock()) return mock('history');
+  if (useMock()) return mockHistory(date);
   const query = date ? `?date=${id(date)}` : '';
   return request('GET', `/devices/${id(deviceId)}/history${query}`);
 }
 
 /** GET /events/{id} */
 export function getEvent(eventId: string): Promise<EventDetail> {
-  return useMock() ? mock('event') : request('GET', `/events/${id(eventId)}`);
+  return useMock() ? mockEvent(eventId) : request('GET', `/events/${id(eventId)}`);
 }
 
 /** GET /contacts */
@@ -82,4 +82,10 @@ export function acknowledgeAlert(eventId: string): Promise<AlertAck> {
 export function sendSos(body: SosRequest): Promise<SosSent> {
   if (useMock()) return mockWith('sos', { device_id: body.device_id, sent_at: new Date().toISOString() });
   return request('POST', '/sos', body);
+}
+
+/** POST /events/{id}/feedback — "Was this right?"; a correction becomes a training label. */
+export function sendFeedback(eventId: string, body: FeedbackRequest): Promise<Feedback> {
+  if (useMock()) return mockWith('feedback', { ...body, event_id: eventId, answered_at: new Date().toISOString() });
+  return request('POST', `/events/${id(eventId)}/feedback`, body);
 }

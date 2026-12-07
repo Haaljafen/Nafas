@@ -75,6 +75,23 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     expect(await api.acknowledgeAlert('evt-20261207-2015')).toMatchObject({ ...readExample('event-ok.json'), acknowledged_at: expect.any(String) });
   });
 
+  it('getHistory moves history.json to the requested day', async () => {
+    const day = await api.getHistory('NF-1', '2026-12-03');
+    expect(day.date).toBe('2026-12-03');
+    expect(day.events.map((e) => e.started_at.slice(0, 10))).toEqual(['2026-12-03', '2026-12-03', '2026-12-03']);
+  });
+
+  it('getEvent returns event.json for its id and a matching event for the others', async () => {
+    expect(await api.getEvent('evt-20261207-2015')).toEqual(readExample('event.json'));
+    const stay = await api.getEvent('evt-20261207-0810');
+    expect(stay).toMatchObject({ id: 'evt-20261207-0810', decision: 'Stay', type: 'clean', reason_code: 'air_clean', advice_code: 'none_needed' });
+    expect(stay.levels.pm25).toBe('good');
+  });
+
+  it('sendFeedback echoes the verdict on top of feedback.json', async () => {
+    expect(await api.sendFeedback('evt-1', { correct: false, label: 'dust' })).toMatchObject({ event_id: 'evt-1', correct: false, label: 'dust', answered_at: expect.any(String) });
+  });
+
   it('sendSos returns sos.json for the device', async () => {
     expect(await api.sendSos({ device_id: 'NF-1' })).toMatchObject({ ...readExample('sos.json'), device_id: 'NF-1', sent_at: expect.any(String) });
   });
@@ -125,6 +142,7 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
     ['POST', '/devices/nafas-sim-01/answers', () => api.sendAnswer('nafas-sim-01', { label: 'unsure', note: null }), { label: 'unsure', note: null }],
     ['POST', '/devices', () => api.addDevice({ device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }), { device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }],
     ['POST', '/sos', () => api.sendSos({ device_id: 'nafas-sim-01' }), { device_id: 'nafas-sim-01' }],
+    ['POST', '/events/evt-1/feedback', () => api.sendFeedback('evt-1', { correct: true, label: null }), { correct: true, label: null }],
   ] as const)('%s %s sends the request body', async (method, path, call, body) => {
     const fetchSpy = okResponse({});
     await call();

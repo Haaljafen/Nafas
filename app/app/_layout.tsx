@@ -37,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="profile" />
         <Stack.Screen name="add-device" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="event/[id]" />
         <Stack.Screen name="settings" options={{ headerShown: true }} />
         <Stack.Screen
           name="ask"

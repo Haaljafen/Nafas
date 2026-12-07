@@ -22,3 +22,40 @@ export function minutesSeconds(totalSeconds: number): string {
   const s = Math.max(0, Math.ceil(totalSeconds));
   return `${Math.floor(s / 60)}:${pad(s % 60)}`;
 }
+
+/** "2026-12-07": the phone's local day. */
+export function localDate(d = new Date()): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/** The day n days after a YYYY-MM-DD date (n may be negative). */
+export function addDays(date: string, n: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + n));
+  return `${next.getUTCFullYear()}-${pad(next.getUTCMonth() + 1)}-${pad(next.getUTCDate())}`;
+}
+
+function parts(date: string) {
+  const [y, m, d] = date.split('-').map(Number);
+  return { weekday: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), day: d, month: m - 1 };
+}
+
+/** Day number of a YYYY-MM-DD date. */
+export const dayOfMonth = (date: string): number => parts(date).day;
+
+/** "Tue" / "الثلاثاء" for the day strip. Names come from the locale files, not Intl, so both languages look the same on every phone. */
+export function weekdayShort(t: TFunction, date: string): string {
+  return t(`date.weekdayShort.${parts(date).weekday}`);
+}
+
+/** "Monday 7 December" (long) or "Mon 7 Dec" (short). */
+export function dayTitle(t: TFunction, date: string, form: 'long' | 'short' = 'long'): string {
+  const p = parts(date);
+  const suffix = form === 'long' ? 'Long' : 'Short';
+  return t('date.dayTitle', { weekday: t(`date.weekday${suffix}.${p.weekday}`), day: p.day, month: t(`date.month${suffix}.${p.month}`) });
+}
+
+/** "Mon 7 Dec · 20:15" for an ISO time, in the phone's time zone. */
+export function eventWhen(t: TFunction, iso: string): string {
+  return `${dayTitle(t, localDate(new Date(iso)), 'short')} · ${clockTime(iso)}`;
+}

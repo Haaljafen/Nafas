@@ -221,3 +221,17 @@ export interface SosSent {
   contact_ids: string[];
   live_url: string;
 }
+
+/** POST /events/{id}/feedback request — "Was this right?". label is the correction when correct is false. */
+export interface FeedbackRequest {
+  correct: boolean;
+  label: AnswerLabel | null;
+}
+
+/** POST /events/{id}/feedback — feedback.json. A correction becomes a training label. */
+export interface Feedback {
+  event_id: string;
+  correct: boolean;
+  label: AnswerLabel | null;
+  answered_at: string; // ISO 8601
+}
