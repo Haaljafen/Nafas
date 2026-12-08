@@ -4,6 +4,7 @@ Newest first. One line each: date · decision · why. Add a line whenever you se
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-08 | “What do you see or smell?” shows “Thanks, your answer is saved” for 1.2 s, then closes on its own | Found in the end-to-end test: the sheet closed instantly, with no sign the answer was saved; the design has no confirmation frame |
 | 2026-12-08 | App navigation: `Stack.Protected` on the saved session. Until signed in with a profile and a device the app opens Welcome → Sign in → Profile → Add device; after that it opens Home. Closing the app mid-onboarding restarts at Welcome; a new sign-in clears the saved device, so Profile and Add device always follow it; sign out (with a confirmation) clears the session and opens Sign in on the "Sign in" tab, with Welcome behind it | Simplest flow that matches the design; one place decides the first screen |
 | 2026-12-08 | Welcome: picking a language that changes direction reloads the app, then continues to Sign in through a one-shot flag (`nafas.welcomeContinue`) | The RTL reload restarts JS, so the next step has to survive it |
 | 2026-12-08 | Add device: the QR card is a placeholder (camera scanning later); tapping it points to the device ID field | Design shows QR; no camera code yet |
