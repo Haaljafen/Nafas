@@ -471,8 +471,8 @@
     "resendShort": "إعادة الإرسال",
     "resendA11y": "إعادة إرسال رسالة التأكيد إلى {{name}}",
     "sent": "أُرسلت",
-    "relation": "صلة القرابة (اختياري)",
-    "otherLabel": "ما صلته بك؟",
+    "relation": "العلاقة (اختياري)",
+    "otherLabel": "ما علاقته بك؟",
     "otherPlaceholder": "مثلًا: خالة"
   },
   "relation": {
