@@ -45,6 +45,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="event/[id]" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="report" />
           <Stack.Screen
             name="ask"
             options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}

@@ -43,7 +43,8 @@
       ],
       "expo-font",
       "expo-dev-client",
-      "expo-asset"
+      "expo-asset",
+      "expo-sharing"
     ],
     "scheme": "nafas"
   }

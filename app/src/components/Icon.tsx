@@ -195,3 +195,17 @@ export function Icon({ name, size = 24, color, strokeWidth = 2, flipRTL = false 
     </Svg>
   );
 }
+
+/** The same icon as SVG markup, for HTML (the doctor report PDF). */
+export function iconSvg(name: IconName, color: string, size = 14, strokeWidth = 2): string {
+  const body = (ICONS[name] as Shape[])
+    .map((s) =>
+      'd' in s
+        ? `<path d="${s.d}"/>`
+        : 'width' in s
+          ? `<rect x="${s.x}" y="${s.y}" width="${s.width}" height="${s.height}" rx="${s.rx}"/>`
+          : `<circle cx="${s.cx}" cy="${s.cy}" r="${s.r}" fill="${s.filled ? color : 'none'}" stroke="${s.filled ? 'none' : color}"/>`,
+    )
+    .join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}

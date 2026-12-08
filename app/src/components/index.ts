@@ -1,6 +1,6 @@
 export { Button, type ButtonVariant } from './Button';
 export { DecisionCard } from './DecisionCard';
-export { Icon, type IconName } from './Icon';
+export { Icon, iconSvg, type IconName } from './Icon';
 export { Placeholder } from './Placeholder';
 export { PollutionIcon } from './PollutionIcon';
 export { ReadingChip } from './ReadingChip';
