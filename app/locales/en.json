@@ -382,7 +382,7 @@
     "email": "Email",
     "emailPlaceholder": "Optional",
     "add": "Add contact",
-    "phoneHint": "Use the full number with the country code, e.g. +973 3300 0000.",
+    "phoneHint": "Use the full number with the country code, for example",
     "emailInvalid": "Check the email address.",
     "added": "{{name}} will get an SMS to confirm.",
     "addFailed": "Couldn’t add this contact. Please try again.",

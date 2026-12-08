@@ -13,6 +13,7 @@ import { Avatar, Button, Icon, Text, TextField } from '@/components';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_EXAMPLE = '+973 3300 0000';
 /** "+973 3300 0000" → "+97333000000"; null unless it is a full international number. */
 export function normalizePhone(input: string): string | null {
   const compact = input.replace(/[\s\-().]/g, '');
@@ -236,13 +237,22 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
           textContentType="emailAddress"
         />
       </View>
-      {[phoneWrong ? t('contacts.phoneHint') : null, emailOk ? null : t('contacts.emailInvalid')]
-        .filter((m): m is string => m !== null)
-        .map((m) => (
-          <Text key={m} variant="label" weight="regular" color={decisionColors.Leave.text} accessibilityLiveRegion="polite">
-            {m}
+      {phoneWrong ? (
+        // The example number is its own left-to-right text: inside an Arabic sentence its digit groups would run backwards.
+        <View accessible accessibilityLiveRegion="polite" style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.xs }}>
+          <Text variant="label" weight="regular" color={decisionColors.Leave.text}>
+            {t('contacts.phoneHint')}
           </Text>
-        ))}
+          <Text variant="label" weight="regular" color={decisionColors.Leave.text} style={{ writingDirection: 'ltr' }}>
+            {PHONE_EXAMPLE}
+          </Text>
+        </View>
+      ) : null}
+      {emailOk ? null : (
+        <Text variant="label" weight="regular" color={decisionColors.Leave.text} accessibilityLiveRegion="polite">
+          {t('contacts.emailInvalid')}
+        </Text>
+      )}
       <Button icon="plus" label={t('contacts.add')} onPress={add} disabled={!valid} loading={busy} style={{ minHeight: 50, marginTop: spacing.xs }} />
       {message ? (
         <Text variant="small" color={message.ok ? decisionColors.Stay.text : decisionColors.Leave.text} accessibilityLiveRegion="polite">
