@@ -1,5 +1,5 @@
 /** Test helpers: render a screen inside a real i18next instance with both locale files. */
-import { render } from '@testing-library/react-native';
+import { act, render } from '@testing-library/react-native';
 import i18next from 'i18next';
 import type { ReactElement } from 'react';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
@@ -19,7 +19,10 @@ const ready = i18n.use(initReactI18next).init({
 
 export async function renderIn(lang: Lang, ui: ReactElement) {
   await ready;
-  await i18n.changeLanguage(lang);
+  // Mounted trees re-render on a language change, so it goes through act.
+  await act(async () => {
+    await i18n.changeLanguage(lang);
+  });
   return render(<I18nextProvider i18n={i18n}>{ui}</I18nextProvider>);
 }
 

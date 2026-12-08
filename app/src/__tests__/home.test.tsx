@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, render, screen } from '@testing-library/react-native';
 import fs from 'fs';
 import i18next from 'i18next';
 import path from 'path';
@@ -46,7 +46,10 @@ beforeAll(() =>
 );
 
 async function renderHome(state: DeviceState | null, lang: 'en' | 'ar', error: Error | null = null) {
-  await i18n.changeLanguage(lang);
+  // Mounted trees re-render on a language change, so it goes through act.
+  await act(async () => {
+    await i18n.changeLanguage(lang);
+  });
   jest.mocked(useDeviceState).mockReturnValue({ state, error });
   return render(
     <I18nextProvider i18n={i18n}>
