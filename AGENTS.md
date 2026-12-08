@@ -50,12 +50,12 @@ Rules that keep the switch cheap:
 4. All outgoing alerts go through one function, `send_alert(channel, to, message)`.
 5. Same versions locally and in the cloud: MySQL 8.0, Redis 7, Python 3.11.
 
-## The contract (do not change alone)
+## The contract
 
 `contract/payload.schema.json` is the message the device sends. Firmware, simulator, API and ML all depend on it.
-Changing it needs agreement from all three team members, and a note in `docs/decisions.md`.
+Whoever owns the task decides. Record contract changes in docs/decisions.md and mention them in the commit message so the team sees them.
 
-`contract/api-examples/` holds one example JSON response per API endpoint. The app's mock data reads these files, and the API must return the same shapes. Same rule: change only with team agreement.
+`contract/api-examples/` holds one example JSON response per API endpoint. The app's mock data reads these files, and the API must return the same shapes. Same rule: Whoever owns the task decides. Record contract changes in docs/decisions.md and mention them in the commit message so the team sees them.
 
 ## Hard rules
 

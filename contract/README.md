@@ -1,6 +1,6 @@
 # contract/
 
-The messages that connect the device, the cloud and the app. **Change only with all three team members agreeing**, and note it in `docs/decisions.md`.
+The messages that connect the device, the cloud and the app. Whoever owns the task decides. Record contract changes in docs/decisions.md and mention them in the commit message so the team sees them.
 
 | File | What it is | Status |
 |---|---|---|

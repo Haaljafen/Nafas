@@ -1,6 +1,6 @@
 # API response examples
 
-One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_PUBLIC_USE_MOCK=true`) and as the API's target shape. TypeScript types for them: `app/src/api/types.ts`. **Draft — agree as a team** before the API implements them, and keep the types in step when one changes.
+One file per endpoint, used as the app's mock data (`app/src/api/`, when `EXPO_PUBLIC_USE_MOCK=true`) and as the API's target shape. TypeScript types for them: `app/src/api/types.ts`. Whoever owns the task decides. Record contract changes in docs/decisions.md and mention them in the commit message so the team sees them. Keep the types in step when one changes.
 
 | File | Endpoint | Screens |
 |---|---|---|
