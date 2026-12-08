@@ -66,6 +66,7 @@ Whoever owns the task decides. Record contract changes in docs/decisions.md and 
 - **Bilingual.** Every user-facing string exists in English and Arabic (RTL). No hard-coded UI text.
 - **Decision words are exactly** `Stay`, `Careful`, `Leave` (Arabic in the app's translation files).
 - **Pollution classes are exactly** `clean`, `dust`, `smoke`, `smell`, `stuffy`.
+- **The doctor report is informational, not a diagnosis.** It says so on every page, and only the user shares it (nothing is sent by itself).
 
 ## Tech choices (already decided)
 

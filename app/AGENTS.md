@@ -14,7 +14,17 @@ React Native with Expo **dev build** (not Expo Go, so native modules such as pus
 - Accessibility: large text for the decision, colour is never the only signal.
 
 ## Screens
-Login/Register · Profile (condition) · Add device · Home (live status) · "What do you see or smell?" sheet · History · Contacts · SOS · Settings (language, night mode)
+Login/Register · Profile (condition) · Profile details (optional) · Add device · Home (live status) · "What do you see or smell?" sheet · History (Day / Week / Month / Year / All) · Report for your doctor · Contacts · SOS · Settings (language, night mode, profile details)
+
+## History and doctor report
+- Statistics come from `GET /history/summary?period=…` through `app/src/api/` (mock first: `contract/api-examples/history-summary.json`). Screens never compute statistics from raw readings.
+- The doctor report PDF is generated on the phone (expo-print) from the same summary, in the current app language (the user can pick the other one on the report screen). It is shared only when the user taps Share or Save (expo-sharing); nothing is uploaded or sent by itself.
+- The report always says "Not a medical diagnosis" and shows "Simulated data" when `simulated: true`. No location, phone number or email in it.
+
+## Profile details
+- Optional: who it is for, severity, triggers, reliever inhaler (yes / no) and a short note. Skippable in onboarding; editable and clearable in Settings.
+- No medication names or doses: ask only whether there is a reliever inhaler.
+- Used only to tailor the wording: a "sensitive" note on Home when severity is severe or a trigger matches the current air; the advice mentions the inhaler only when `has_reliever` is true. It never changes the decision itself.
 
 ## Design first, mock data, wire later
 - The UI design (link in docs/design.md) is the source of truth for screens; follow it, and note deviations in docs/decisions.md.
