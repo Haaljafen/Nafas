@@ -1,4 +1,4 @@
-/** Your profile: onboarding step 2 of 3 — who Nafas watches the air for (design frame 3). */
+/** Your profile: onboarding step 2 of 3 — who Nafas watches the air for (design frame 3). Optional details follow. */
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +26,7 @@ export default function ProfileScreen() {
     try {
       const saved = await updateProfile({ condition });
       await updateSession({ user: saved });
-      router.push('/add-device');
+      router.push('/profile-details');
     } catch {
       setFailed(true);
     } finally {

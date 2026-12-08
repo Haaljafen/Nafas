@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import * as api from '@/api';
+import { updateSession } from '@/session';
 import { fill, locales, renderIn } from '@/test-utils';
 
 import EventScreen from '../../app/event/[id]';
@@ -12,7 +13,8 @@ jest.mock('expo-router', () => ({
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
-beforeEach(() => {
+beforeEach(async () => {
+  await updateSession({ user: { id: 'usr-01', email: 'user@example.com', condition: 'asthma', language: 'en', profile: { has_reliever: true } } });
   jest.restoreAllMocks();
   mockId = 'evt-20261207-2015';
 });

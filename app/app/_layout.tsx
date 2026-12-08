@@ -55,6 +55,8 @@ export default function RootLayout() {
             options={{ presentation: 'fullScreenModal', gestureEnabled: false, contentStyle: { backgroundColor: colors.alertBg } }}
           />
         </Stack.Protected>
+        {/* Optional details: after Your profile in onboarding, and from Settings. */}
+        <Stack.Screen name="profile-details" />
         <Stack.Screen name="dev/preview" options={{ headerShown: true }} />
       </Stack>
     </I18nextProvider>

@@ -28,14 +28,14 @@ describe.each(['en', 'ar'] as const)('Profile (%s)', (lang) => {
     expect(screen.getByText(L.profile.noteStrong)).toBeOnTheScreen();
   });
 
-  it('saves the chosen condition and goes to Add device', async () => {
+  it('saves the chosen condition and goes to the optional details', async () => {
     const spy = jest.spyOn(api, 'updateProfile');
     await renderIn(lang, <ProfileScreen />);
     await fireEvent.press(screen.getByText(L.action.continue)); // nothing chosen yet
     expect(spy).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText(L.condition.copd.label));
     await fireEvent.press(screen.getByText(L.action.continue));
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/add-device'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/profile-details'));
     expect(spy).toHaveBeenCalledWith({ condition: 'copd' });
     expect(getSession().user?.condition).toBe('copd');
   });

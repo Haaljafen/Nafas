@@ -7,6 +7,7 @@ import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { resetAlerts } from '@/alerts';
 import type { DeviceState } from '@/api';
 import { useDeviceState } from '@/hooks/useDeviceState';
+import { updateSession } from '@/session';
 
 import HomeScreen from '../../app/(tabs)/index';
 import ar from '../../locales/ar.json';
@@ -29,7 +30,10 @@ const example = (file: string): DeviceState => ({
   ...JSON.parse(fs.readFileSync(path.join(EXAMPLES, file), 'utf8')),
   updated_at: new Date(NOW - 10_000).toISOString(),
 });
-beforeEach(() => {
+// A user with a reliever inhaler: the advice mentions it (profile details are optional).
+const USER = { id: 'usr-01', email: 'user@example.com', condition: 'asthma', language: 'en', profile: { has_reliever: true } } as const;
+beforeEach(async () => {
+  await updateSession({ user: { ...USER, profile: { ...USER.profile } } });
   jest.spyOn(Date, 'now').mockReturnValue(NOW);
   mockPush.mockClear();
   resetAlerts();
@@ -75,6 +79,33 @@ describe.each(['en', 'ar'] as const)('Home (%s)', (lang) => {
     expect(screen.getByText(L.home.ask)).toBeOnTheScreen();
     expect(screen.getByText(state.device.name)).toBeOnTheScreen();
     expect(screen.getByText(`${L.home.online} · ${L.time.updatedSeconds.replace('{{count}}', '10')}`)).toBeOnTheScreen();
+  });
+
+  it('without a reliever inhaler the advice doesn’t mention one', async () => {
+    await updateSession({ user: { ...USER, profile: null } });
+    await renderHome(example('device-state.json'), lang);
+    expect(screen.getByText(L.adviceNoInhaler.leave_room_inhaler)).toBeOnTheScreen();
+    expect(screen.queryByText(L.advice.leave_room_inhaler)).toBeNull();
+  });
+
+  it('a matching trigger shows the sensitive note; Stay never does', async () => {
+    await updateSession({ user: { ...USER, profile: { triggers: ['cold_air', 'smoke'] } } });
+    await renderHome(example('device-state.json'), lang);
+    expect(screen.getByText(L.home.sensitiveTrigger.replace('{{trigger}}', L.details.trigger.smoke))).toBeOnTheScreen();
+    await renderHome(example('device-state-stay.json'), lang);
+    expect(screen.queryByText(L.home.sensitiveTrigger.replace('{{trigger}}', L.details.trigger.smoke))).toBeNull();
+  });
+
+  it('a severe profile shows the sensitive note when the air is not clean', async () => {
+    await updateSession({ user: { ...USER, profile: { severity: 'severe', triggers: ['dust'] } } });
+    await renderHome(example('device-state-careful.json'), lang); // stuffy: no trigger matches
+    expect(screen.getByText(L.home.sensitiveSevere)).toBeOnTheScreen();
+  });
+
+  it('no details, no sensitive note', async () => {
+    await updateSession({ user: { ...USER, profile: null } });
+    await renderHome(example('device-state.json'), lang);
+    expect(screen.queryByText(L.home.sensitiveSevere)).toBeNull();
   });
 
   it('shows likely_source after the type only when it is set', async () => {

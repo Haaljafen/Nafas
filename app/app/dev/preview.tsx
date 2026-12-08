@@ -8,6 +8,8 @@ import { DECISIONS, type DeviceState, getDeviceState, LEVELED_READINGS, POLLUTIO
 import { Button, DecisionCard, Icon, PollutionIcon, ReadingChip, SimulatedBadge, Text } from '@/components';
 import { LANGUAGES, setLanguage } from '@/i18n';
 import { adviceText, reasonText } from '@/i18n/codes';
+import { hasReliever } from '@/profile';
+import { getSession } from '@/session';
 import { colors, radius, shadows, spacing } from '@/theme';
 
 const PREVIEW_TYPE = { Stay: 'clean', Careful: 'stuffy', Leave: 'smoke' } as const;
@@ -107,7 +109,7 @@ export default function ComponentPreview() {
             />
             <Text variant="reason">{reasonText(t, state)}</Text>
             <Text variant="body" weight="medium">
-              {adviceText(t, state)}
+              {adviceText(t, state, hasReliever(getSession().user?.profile))}
             </Text>
             <View style={{ flexDirection: 'row', gap: spacing.ml }}>
               {LEVELED_READINGS.map((r) => (

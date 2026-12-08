@@ -110,6 +110,9 @@ export default function SettingsScreen() {
         </Text>
       ) : null}
 
+      <Heading>{t('settings.profileSection')}</Heading>
+      <ProfileRow />
+
       <Heading>{t('settings.device')}</Heading>
       <DeviceCard />
 
@@ -138,6 +141,34 @@ export default function SettingsScreen() {
 
       {__DEV__ ? <DeveloperSection /> : null}
     </ScrollView>
+  );
+}
+
+/** Condition and the optional details; opens Profile details to edit or clear them. */
+function ProfileRow() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { user } = useSession();
+  const condition = user?.condition ? t(`condition.${user.condition}.label`) : null;
+  const severity = user?.profile?.severity ? t(`details.severity.${user.profile.severity}`) : null;
+  const summary = [condition, severity ?? (user?.profile ? null : t('settings.noDetails'))].filter(Boolean).join(' · ');
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/profile-details', params: { from: 'settings' } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('settings.profileRow')}. ${summary}`}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.lg, paddingHorizontal: spacing.xxl, borderRadius: radius.large, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 })}
+    >
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="body" weight="semibold">
+          {t('settings.profileRow')}
+        </Text>
+        <Text variant="label" weight="regular" color={colors.ink2}>
+          {summary}
+        </Text>
+      </View>
+      <Icon name="chevronForward" size={20} color={colors.ink2} flipRTL />
+    </Pressable>
   );
 }
 

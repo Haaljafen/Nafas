@@ -38,6 +38,15 @@ describe.each(['en', 'ar'] as const)('Settings (%s)', (lang) => {
     expect(screen.getByText(L.badge.simulated)).toBeOnTheScreen();
   });
 
+  it('shows the condition and details, and opens Profile details to edit them', async () => {
+    await updateSession({ user: { id: 'usr-01', email: 'user@example.com', condition: 'asthma', language: 'en', profile: { severity: 'severe' } } });
+    await renderIn(lang, <SettingsScreen />);
+    await fireEvent.press(screen.getByLabelText(`${L.settings.profileRow}. ${L.condition.asthma.label} · ${L.details.severity.severe}`));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/profile-details', params: { from: 'settings' } });
+    await updateSession({ user: { id: 'usr-01', email: 'user@example.com', condition: 'asthma', language: 'en', profile: null } });
+    expect(await screen.findByText(`${L.condition.asthma.label} · ${L.settings.noDetails}`)).toBeOnTheScreen();
+  });
+
   it('saves a night-mode switch', async () => {
     const spy = jest.spyOn(api, 'updateSettings');
     await renderIn(lang, <SettingsScreen />);

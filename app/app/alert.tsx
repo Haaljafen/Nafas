@@ -17,6 +17,8 @@ import { callEmergency } from '@/emergency';
 import { useDeviceId } from '@/hooks/useDeviceId';
 import { useDeviceState } from '@/hooks/useDeviceState';
 import { adviceText, reasonText } from '@/i18n/codes';
+import { hasReliever } from '@/profile';
+import { getSession } from '@/session';
 import { clockTime, minutesSeconds } from '@/i18n/time';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
@@ -130,7 +132,7 @@ function AlertBody({ state }: { state: DeviceState }) {
           </Text>
         </View>
         <Text variant="reason" weight="regular" color={colors.white} style={{ lineHeight: 26 }}>
-          {t('alert.body', { reason, place, advice: adviceText(t, state) })}
+          {t('alert.body', { reason, place, advice: adviceText(t, state, hasReliever(getSession().user?.profile)) })}
         </Text>
         {key ? (
           <View

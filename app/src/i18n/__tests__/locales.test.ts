@@ -61,7 +61,13 @@ describe('reasonText / adviceText', () => {
 
   it('translates a known code', () => {
     expect(reasonText(i18n.t, { reason_code: 'pm_rising', reason: 'Fine particles are rising fast' })).toBe(ar.reason.pm_rising);
-    expect(adviceText(i18n.t, { advice_code: 'ventilate', advice: 'Open a window' })).toBe(ar.advice.ventilate);
+    expect(adviceText(i18n.t, { advice_code: 'ventilate', advice: 'Open a window' }, false)).toBe(ar.advice.ventilate);
+  });
+
+  it('mentions the inhaler only for a user with a reliever', () => {
+    expect(adviceText(i18n.t, { advice_code: 'leave_room_inhaler', advice: '' }, true)).toBe(ar.advice.leave_room_inhaler);
+    expect(adviceText(i18n.t, { advice_code: 'leave_room_inhaler', advice: '' }, false)).toBe(ar.adviceNoInhaler.leave_room_inhaler);
+    expect(adviceText(i18n.t, { advice_code: 'close_windows', advice: '' }, false)).toBe(ar.adviceNoInhaler.close_windows);
   });
 
   it('falls back to the English text for an unknown code', () => {

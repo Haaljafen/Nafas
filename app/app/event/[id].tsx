@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type AnswerLabel, type EventDetail, getEvent, LEVELED_READINGS, type ReadingKey, type ReadingLevel, sendFeedback } from '@/api';
 import { AnswerOptions, Button, DECISION_ICON, Icon, PollutionIcon, ScreenHeader, SimulatedBadge, Text } from '@/components';
 import { adviceText, reasonText } from '@/i18n/codes';
+import { hasReliever } from '@/profile';
+import { getSession } from '@/session';
 import { eventWhen } from '@/i18n/time';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
@@ -105,7 +107,7 @@ function EventBody({ event, onCorrecting }: { event: EventDetail; onCorrecting: 
           <Text variant="label" weight="semibold" color={colors.ink2}>
             {t('home.whatToDo')}
           </Text>
-          <Text variant="body">{adviceText(t, event)}</Text>
+          <Text variant="body">{adviceText(t, event, hasReliever(getSession().user?.profile))}</Text>
         </View>
       </View>
 

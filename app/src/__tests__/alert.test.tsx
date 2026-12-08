@@ -7,6 +7,7 @@ import { ALERT_COUNTDOWN_S } from '@/alerts';
 import * as api from '@/api';
 import type { DeviceState } from '@/api';
 import { useDeviceState } from '@/hooks/useDeviceState';
+import { updateSession } from '@/session';
 import { fill, locales, renderIn } from '@/test-utils';
 
 import SeriousAlertScreen from '../../app/alert';
@@ -20,7 +21,8 @@ const leave: DeviceState = JSON.parse(
   fs.readFileSync(path.resolve(__dirname, '../../../contract/api-examples/device-state.json'), 'utf8'),
 );
 
-beforeEach(() => {
+beforeEach(async () => {
+  await updateSession({ user: { id: 'usr-01', email: 'user@example.com', condition: 'asthma', language: 'en', profile: { has_reliever: true } } });
   jest.restoreAllMocks();
   jest.useFakeTimers();
   mockBack.mockClear();

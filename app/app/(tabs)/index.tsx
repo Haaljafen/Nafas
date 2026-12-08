@@ -11,6 +11,8 @@ import { Button, DecisionCard, Icon, type IconName, ReadingChip, SimulatedBadge,
 import { useDeviceState } from '@/hooks/useDeviceState';
 import { useDeviceId } from '@/hooks/useDeviceId';
 import { adviceText, reasonText } from '@/i18n/codes';
+import { hasReliever, sensitiveNote } from '@/profile';
+import { useSession } from '@/session';
 import { updatedAgo } from '@/i18n/time';
 import { colors, decisionColors, radius, sizes, spacing } from '@/theme';
 
@@ -164,8 +166,12 @@ function Header({ state }: { state: DeviceState }) {
 
 function WhyCard({ state }: { state: DeviceState }) {
   const { t } = useTranslation();
+  const { user } = useSession();
   const c = decisionColors[state.decision];
-  const icon = ADVICE_ICON[state.advice_code] ?? DECISION_ADVICE_ICON[state.decision];
+  const withInhaler = hasReliever(user?.profile);
+  const adviceIcon = ADVICE_ICON[state.advice_code] ?? DECISION_ADVICE_ICON[state.decision];
+  const icon = adviceIcon === 'inhaler' && !withInhaler ? 'leave' : adviceIcon;
+  const note = sensitiveNote(state, user?.profile);
 
   return (
     <View
@@ -204,10 +210,22 @@ function WhyCard({ state }: { state: DeviceState }) {
             {t('home.whatToDo')}
           </Text>
           <Text variant="body" weight="medium">
-            {adviceText(t, state)}
+            {adviceText(t, state, withInhaler)}
           </Text>
         </View>
       </View>
+      {note ? (
+        <View
+          accessible
+          accessibilityLiveRegion="polite"
+          style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.ml, paddingVertical: spacing.lg, paddingHorizontal: spacing.xl, borderRadius: radius.field, backgroundColor: colors.noteAmberBg }}
+        >
+          <Icon name="bell" size={18} color={decisionColors.Careful.text} />
+          <Text variant="small" color={colors.noteAmberFg} style={{ flex: 1 }}>
+            {note.kind === 'trigger' ? t('home.sensitiveTrigger', { trigger: t(`details.trigger.${note.trigger}`) }) : t('home.sensitiveSevere')}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
