@@ -88,6 +88,48 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     expect(stay.levels.pm25).toBe('good');
   });
 
+  describe('getHistorySummary', () => {
+    beforeEach(() => jest.useFakeTimers({ now: new Date('2026-12-07T21:00:00+03:00'), doNotFake: ['setTimeout', 'setInterval', 'setImmediate', 'nextTick', 'queueMicrotask'] }));
+    afterEach(() => jest.useRealTimers());
+
+    it('this week is history-summary.json', async () => {
+      const { previous, ...week } = await api.getHistorySummary('week');
+      const { previous: examplePrevious, ...expected } = readExample('history-summary.json');
+      expect(week).toEqual(expected);
+      expect(previous?.range).toEqual(examplePrevious.range);
+    });
+
+    it('today has every event, like history.json', async () => {
+      const day = await api.getHistorySummary('day');
+      expect(day.range).toEqual({ from: '2026-12-07', to: '2026-12-07' });
+      expect(day.events).toEqual([...readExample('history.json').events].reverse());
+      expect(day.counts).toEqual({ Stay: 1, Careful: 1, Leave: 1 });
+      expect(day.previous?.range).toEqual({ from: '2026-12-06', to: '2026-12-06' });
+    });
+
+    it('a past day or range ends on the requested day, never after today', async () => {
+      expect((await api.getHistorySummary('month', '2026-11-30')).range).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+      expect((await api.getHistorySummary('week', '2027-01-01')).range.to).toBe('2026-12-07');
+    });
+
+    it('year and all count by month and list Leave events only', async () => {
+      const all = await api.getHistorySummary('all');
+      expect(all.range.from).toBe('2026-03-03');
+      expect(all.previous).toBeNull();
+      expect(all.buckets.unit).toBe('month');
+      expect(all.buckets.items[0].start).toBe('2026-03-01');
+      expect(all.events.every((e) => e.decision === 'Leave')).toBe(true);
+      expect(all.buckets.items.reduce((n, b) => n + b.Leave, 0)).toBe(all.counts.Leave);
+      expect(Object.values(all.hours).reduce((a, b) => a + b, 0)).toBeCloseTo(api.MOCK_HISTORY_DAYS * 24);
+    });
+
+    it('any listed event opens', async () => {
+      const month = await api.getHistorySummary('month');
+      const old = month.events[month.events.length - 1];
+      expect(await api.getEvent(old.id)).toMatchObject({ id: old.id, decision: old.decision, type: old.type });
+    });
+  });
+
   it('sendFeedback echoes the verdict on top of feedback.json', async () => {
     expect(await api.sendFeedback('evt-1', { correct: false, label: 'dust' })).toMatchObject({ event_id: 'evt-1', correct: false, label: 'dust', answered_at: expect.any(String) });
   });
@@ -129,6 +171,13 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
       'http://api.test/devices/nafas%20sim%2F01/state',
       expect.objectContaining({ method: 'GET' }),
     );
+  });
+
+  it('asks for the history summary by period and end day', async () => {
+    const fetchSpy = okResponse({});
+    await api.getHistorySummary('week');
+    await api.getHistorySummary('month', '2026-11-30');
+    expect(fetchSpy.mock.calls.map((c) => c[0])).toEqual(['http://api.test/history/summary?period=week', 'http://api.test/history/summary?period=month&end=2026-11-30']);
   });
 
   it('passes the history date as a query parameter', async () => {

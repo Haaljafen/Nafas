@@ -333,19 +333,96 @@
       "11": "ديسمبر"
     },
     "dayTitle": "{{weekday}} {{day}} {{month}}",
-    "today": "اليوم"
+    "today": "اليوم",
+    "weekdayLetter": {
+      "0": "ح",
+      "1": "ن",
+      "2": "ث",
+      "3": "ر",
+      "4": "خ",
+      "5": "ج",
+      "6": "س"
+    },
+    "dayMonth": "{{day}} {{month}}",
+    "dayMonthYear": "{{day}} {{month}} {{year}}",
+    "range": "{{from}} – {{to}}",
+    "since": "منذ {{date}}"
   },
   "history": {
     "dayStrip": "اليوم المعروض",
-    "mostOfDay": "معظم اليوم",
-    "count": "×{{count}}",
     "youSaid": "قلتَ: {{answer}}",
     "noAnswerNeeded": "لا حاجة لإجابة",
     "notAnswered": "لم تُجب بعد",
     "tapHint": "اضغط على حدث لتتحقق منه أو تصحّحه.",
     "empty": "لم يحدث شيء في هذا اليوم. بقي الهواء هادئًا.",
     "failed": "تعذّر تحميل هذا اليوم. اسحب للأسفل لتحاول مجددًا.",
-    "eventA11y": "{{time}}، {{type}}، {{decision}}"
+    "eventA11y": "{{time}}، {{type}}، {{decision}}",
+    "periodTabs": "الفترة",
+    "period": {
+      "day": "اليوم",
+      "week": "أسبوع",
+      "month": "شهر",
+      "year": "سنة",
+      "all": "الكل"
+    },
+    "current": {
+      "week": "هذا الأسبوع",
+      "month": "آخر 30 يومًا",
+      "year": "آخر 12 شهرًا",
+      "all": "كل شيء منذ بدأت استخدام نَفَس"
+    },
+    "earlier": "الفترة السابقة",
+    "later": "الفترة التالية",
+    "leaveEvents": "أحداث المغادرة",
+    "carefulEvents": "أحداث الحذر",
+    "timeInStay": "من الوقت في «ابقَ»",
+    "more": {
+      "day": "{{count}} أكثر من اليوم السابق",
+      "week": "{{count}} أكثر من الأسبوع الماضي",
+      "month": "{{count}} أكثر من الـ 30 يومًا السابقة",
+      "year": "{{count}} أكثر من السنة السابقة"
+    },
+    "fewer": {
+      "day": "{{count}} أقل من اليوم السابق",
+      "week": "{{count}} أقل من الأسبوع الماضي",
+      "month": "{{count}} أقل من الـ 30 يومًا السابقة",
+      "year": "{{count}} أقل من السنة السابقة"
+    },
+    "same": {
+      "day": "مثل اليوم السابق",
+      "week": "مثل الأسبوع الماضي",
+      "month": "مثل الـ 30 يومًا السابقة",
+      "year": "مثل السنة السابقة"
+    },
+    "perWeek": "نحو {{count}} في الأسبوع",
+    "perMonth": "نحو {{count}} في الشهر",
+    "lessThanMonthly": "أقل من 1 في الشهر",
+    "topTrigger": "المسبب الأكثر شيوعًا",
+    "topTime": "الوقت الأكثر شيوعًا",
+    "ofEvents": "{{count}} من أصل {{total}} أحداث",
+    "mostly": "غالبًا {{source}}",
+    "timeOfDay": {
+      "morning": "الصباح، 6 ص–12 ظ",
+      "afternoon": "بعد الظهر، 12–6 م",
+      "evening": "المساء، 6–11 م",
+      "night": "الليل، 11 م–6 ص"
+    },
+    "timeInDecision": "الوقت في كل قرار",
+    "share": "{{decision}} {{percent}}%",
+    "lessThan1": "<1",
+    "eventsPerDay": "الأحداث في اليوم",
+    "eventsPerMonth": "الأحداث في الشهر",
+    "max": "الأعلى {{count}}",
+    "chartA11y": "{{title}}: احذر {{careful}}، غادر {{leave}}. الأعلى في عمود واحد: {{max}}.",
+    "worstDays": "أسوأ الأيام",
+    "leaveAlerts": "تنبيهات المغادرة: {{count}}",
+    "notSure": "غير متأكد",
+    "alertList": "أحداث الحذر والمغادرة ({{count}})",
+    "leaveList": "أحداث المغادرة ({{count}})",
+    "showingLatest": "تظهر آخر {{count}} فقط.",
+    "calm": "لا أحداث حذر أو مغادرة في هذه الفترة. بقي الهواء هادئًا.",
+    "failedPeriod": "تعذّر تحميل هذه الفترة. اسحب للأسفل للمحاولة مجددًا.",
+    "whatWhen": "{{what}}، {{time}}"
   },
   "event": {
     "title": "الحدث",

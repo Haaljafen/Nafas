@@ -4,11 +4,11 @@
  */
 import { apiConfig } from './config';
 import { request, setAuthToken } from './http';
-import { mock, mockAddContact, mockContacts, mockSettings, mockDeviceState, mockEvent, mockHistory, mockWith } from './mock';
-import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, Contact, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, LoginRequest, NewContact, ProfileUpdate, Settings, SosRequest, SosSent, User } from './types';
+import { mock, mockAddContact, mockContacts, mockSettings, mockDeviceState, mockEvent, mockHistory, mockHistorySummary, mockWith } from './mock';
+import type { AlertAck, AddDeviceRequest, AnswerRequest, SavedAnswer, AuthSession, Contact, ContactList, Device, DeviceState, EventDetail, Feedback, FeedbackRequest, History, HistorySummary, LoginRequest, NewContact, ProfileUpdate, Settings, SosRequest, SosSent, SummaryPeriod, User } from './types';
 
 export { ApiError, setAuthToken } from './http';
-export { getMockScenario, resetMockContacts, resetMockSettings, setMockScenario } from './mock';
+export { getMockScenario, MOCK_HISTORY_DAYS, resetMockContacts, resetMockSettings, setMockScenario } from './mock';
 export * from './types';
 
 const id = encodeURIComponent;
@@ -24,6 +24,13 @@ export function getHistory(deviceId: string, date?: string): Promise<History> {
   if (useMock()) return mockHistory(date);
   const query = date ? `?date=${id(date)}` : '';
   return request('GET', `/devices/${id(deviceId)}/history${query}`);
+}
+
+/** GET /history/summary?period=…&end=YYYY-MM-DD — statistics for History and the doctor report; end defaults to today. */
+export function getHistorySummary(period: SummaryPeriod, end?: string): Promise<HistorySummary> {
+  if (useMock()) return mockHistorySummary(period, end);
+  const query = `?period=${period}${end ? `&end=${id(end)}` : ''}`;
+  return request('GET', `/history/summary${query}`);
 }
 
 /** GET /events/{id} */

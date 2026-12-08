@@ -59,3 +59,30 @@ export function dayTitle(t: TFunction, date: string, form: 'long' | 'short' = 'l
 export function eventWhen(t: TFunction, iso: string): string {
   return `${dayTitle(t, localDate(new Date(iso)), 'short')} · ${clockTime(iso)}`;
 }
+
+/** "7 Dec", or "7 Dec 2026" with the year. */
+export function dayMonth(t: TFunction, date: string, withYear = false): string {
+  const p = parts(date);
+  const values = { day: p.day, month: t(`date.monthShort.${p.month}`), year: date.slice(0, 4) };
+  return withYear ? t('date.dayMonthYear', values) : t('date.dayMonth', values);
+}
+
+/** "1 – 7 Dec 2026", "8 Nov – 7 Dec 2026" or "8 Dec 2025 – 7 Dec 2026"; one day is "7 Dec 2026". */
+export function rangeTitle(t: TFunction, from: string, to: string): string {
+  if (from === to) return dayMonth(t, to, true);
+  const sameYear = from.slice(0, 4) === to.slice(0, 4);
+  const start = sameYear && from.slice(0, 7) === to.slice(0, 7) ? String(parts(from).day) : dayMonth(t, from, !sameYear);
+  return t('date.range', { from: start, to: dayMonth(t, to, true) });
+}
+
+/** "Mon 7 Dec", with the year ("Mon 7 Dec 2026") when asked. */
+export function dayTitleShort(t: TFunction, date: string, withYear = false): string {
+  const title = dayTitle(t, date, 'short');
+  return withYear ? `${title} ${date.slice(0, 4)}` : title;
+}
+
+/** Month index 0–11 of a YYYY-MM-DD date. */
+export const monthIndex = (date: string): number => parts(date).month;
+
+/** Weekday 0 (Sunday)–6 of a YYYY-MM-DD date. */
+export const weekday = (date: string): number => parts(date).weekday;

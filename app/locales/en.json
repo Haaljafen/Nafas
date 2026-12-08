@@ -333,19 +333,96 @@
       "11": "December"
     },
     "dayTitle": "{{weekday}} {{day}} {{month}}",
-    "today": "Today"
+    "today": "Today",
+    "weekdayLetter": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "dayMonth": "{{day}} {{month}}",
+    "dayMonthYear": "{{day}} {{month}} {{year}}",
+    "range": "{{from}} – {{to}}",
+    "since": "Since {{date}}"
   },
   "history": {
     "dayStrip": "Day",
-    "mostOfDay": "most of the day",
-    "count": "×{{count}}",
     "youSaid": "You said: {{answer}}",
     "noAnswerNeeded": "No answer needed",
     "notAnswered": "Not answered yet",
     "tapHint": "Tap an event to check it or correct it.",
     "empty": "Nothing happened this day. The air stayed calm.",
     "failed": "Couldn’t load this day. Pull down to try again.",
-    "eventA11y": "{{time}}, {{type}}, {{decision}}"
+    "eventA11y": "{{time}}, {{type}}, {{decision}}",
+    "periodTabs": "Period",
+    "period": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "year": "Year",
+      "all": "All"
+    },
+    "current": {
+      "week": "This week",
+      "month": "Last 30 days",
+      "year": "Last 12 months",
+      "all": "Everything since you started Nafas"
+    },
+    "earlier": "Earlier",
+    "later": "Later",
+    "leaveEvents": "Leave events",
+    "carefulEvents": "Careful events",
+    "timeInStay": "time in Stay",
+    "more": {
+      "day": "{{count}} more than the day before",
+      "week": "{{count}} more than last week",
+      "month": "{{count}} more than the 30 days before",
+      "year": "{{count}} more than the year before"
+    },
+    "fewer": {
+      "day": "{{count}} fewer than the day before",
+      "week": "{{count}} fewer than last week",
+      "month": "{{count}} fewer than the 30 days before",
+      "year": "{{count}} fewer than the year before"
+    },
+    "same": {
+      "day": "Same as the day before",
+      "week": "Same as last week",
+      "month": "Same as the 30 days before",
+      "year": "Same as the year before"
+    },
+    "perWeek": "About {{count}} a week",
+    "perMonth": "About {{count}} a month",
+    "lessThanMonthly": "Less than 1 a month",
+    "topTrigger": "Most common trigger",
+    "topTime": "Most common time of day",
+    "ofEvents": "{{count}} of {{total}} events",
+    "mostly": "mostly {{source}}",
+    "timeOfDay": {
+      "morning": "Mornings, 6 am–12 pm",
+      "afternoon": "Afternoons, 12–6 pm",
+      "evening": "Evenings, 6–11 pm",
+      "night": "Nights, 11 pm–6 am"
+    },
+    "timeInDecision": "Time in each decision",
+    "share": "{{decision}} {{percent}}%",
+    "lessThan1": "<1",
+    "eventsPerDay": "Events per day",
+    "eventsPerMonth": "Events per month",
+    "max": "max {{count}}",
+    "chartA11y": "{{title}}: Careful {{careful}}, Leave {{leave}}. Most in one bar: {{max}}.",
+    "worstDays": "Worst days",
+    "leaveAlerts": "{{count}} Leave alerts",
+    "notSure": "not sure",
+    "alertList": "Careful and Leave events ({{count}})",
+    "leaveList": "Leave events ({{count}})",
+    "showingLatest": "Showing the latest {{count}}.",
+    "calm": "No Careful or Leave events in this period. The air stayed calm.",
+    "failedPeriod": "Couldn’t load this period. Pull down to try again.",
+    "whatWhen": "{{what}}, {{time}}"
   },
   "event": {
     "title": "Event",
