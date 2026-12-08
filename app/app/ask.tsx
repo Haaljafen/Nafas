@@ -10,6 +10,9 @@ import { AnswerOptions, Button, Icon, Text } from '@/components';
 import { useDeviceId } from '@/hooks/useDeviceId';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
+/** How long the "saved" confirmation shows before the sheet closes. */
+export const SAVED_CLOSE_MS = 1200;
+
 export default function AskSheet() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -18,6 +21,11 @@ export default function AskSheet() {
   const [label, setLabel] = useState<AnswerLabel | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current); // closed by hand first: don't go back twice
+  }, []);
   const slide = useRef(new Animated.Value(600)).current;
 
   useEffect(() => {
@@ -32,7 +40,8 @@ export default function AskSheet() {
     setFailed(false);
     try {
       await sendAnswer(deviceId, { label, note: null });
-      close();
+      setSaved(true); // say it worked, then close on its own
+      closeTimer.current = setTimeout(close, SAVED_CLOSE_MS);
     } catch {
       setFailed(true);
       setBusy(false);
@@ -83,7 +92,18 @@ export default function AskSheet() {
           </Pressable>
         </View>
 
-        <AnswerOptions value={label} onChange={setLabel} />
+        {saved ? (
+          <View accessible accessibilityLiveRegion="polite" style={{ alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.x5l }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: decisionColors.Stay.tint, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="check" size={32} strokeWidth={2.6} color={decisionColors.Stay.text} />
+            </View>
+            <Text variant="reason" style={{ textAlign: 'center' }}>
+              {t('ask.saved')}
+            </Text>
+          </View>
+        ) : (
+          <AnswerOptions value={label} onChange={setLabel} />
+        )}
 
         {failed ? (
           <Text variant="small" color={decisionColors.Leave.text} accessibilityLiveRegion="polite">
@@ -91,7 +111,7 @@ export default function AskSheet() {
           </Text>
         ) : null}
 
-        <Button label={t('ask.send')} onPress={send} disabled={!label} loading={busy} style={{ minHeight: 56 }} />
+        {saved ? null : <Button label={t('ask.send')} onPress={send} disabled={!label} loading={busy} style={{ minHeight: 56 }} />}
       </Animated.View>
     </View>
   );

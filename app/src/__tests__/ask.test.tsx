@@ -4,7 +4,7 @@ import * as api from '@/api';
 import { updateSession } from '@/session';
 import { locales, renderIn } from '@/test-utils';
 
-import AskSheet from '../../app/ask';
+import AskSheet, { SAVED_CLOSE_MS } from '../../app/ask';
 
 const mockBack = jest.fn();
 jest.mock('expo-router', () => ({ useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: jest.fn() }) }));
@@ -36,7 +36,9 @@ describe.each(['en', 'ar'] as const)('"What do you see or smell?" (%s)', (lang) 
     expect(spy).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByText(L.answer[option]));
     await fireEvent.press(screen.getByText(L.ask.send));
-    await waitFor(() => expect(mockBack).toHaveBeenCalled());
+    expect(await screen.findByText(L.ask.saved)).toBeOnTheScreen(); // the user sees it was saved
+    expect(mockBack).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1), { timeout: SAVED_CLOSE_MS + 1000 });
     expect(spy).toHaveBeenCalledWith('NF-2048-BH', { label, note: null });
   });
 

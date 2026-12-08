@@ -242,7 +242,8 @@
   "ask": {
     "subtitle": "Your answer helps Nafas learn.",
     "send": "Send answer",
-    "failed": "Couldn’t send your answer. Please try again."
+    "failed": "Couldn’t send your answer. Please try again.",
+    "saved": "Thanks, your answer is saved. It helps Nafas learn."
   },
   "answer": {
     "dust": "Dust",
