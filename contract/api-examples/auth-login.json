@@ -6,6 +6,7 @@
     "id": "usr-01",
     "email": "demo@example.com",
     "condition": "asthma",
-    "language": "en"
+    "language": "en",
+    "profile": null
   }
 }

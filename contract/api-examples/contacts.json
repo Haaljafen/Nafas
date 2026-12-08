@@ -1,7 +1,7 @@
 {
   "contacts": [
-    { "id": "ct-01", "name": "Fatima", "relation": "Mum", "phone": "+97330000001", "email": null, "status": "confirmed" },
-    { "id": "ct-02", "name": "Ali", "relation": "Brother", "phone": "+97330000002", "email": null, "status": "confirmed" },
-    { "id": "ct-03", "name": "Noor", "relation": "Friend", "phone": "+97330000003", "email": "noor@example.com", "status": "pending" }
+    { "id": "ct-01", "name": "Fatima", "relation": "mum", "relation_label": null, "phone": "+97330000001", "email": null, "status": "confirmed" },
+    { "id": "ct-02", "name": "Ali", "relation": "sibling", "relation_label": null, "phone": "+97330000002", "email": null, "status": "confirmed" },
+    { "id": "ct-03", "name": "Noor", "relation": "friend", "relation_label": null, "phone": "+97330000003", "email": "noor@example.com", "status": "pending" }
   ]
 }

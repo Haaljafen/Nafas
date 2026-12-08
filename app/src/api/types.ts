@@ -1,6 +1,6 @@
 /**
  * Types for the Nafas API responses. They match contract/api-examples/*.json —
- * change those files (with team agreement) before changing these types.
+ * change those files first (record it in docs/decisions.md), then these types.
  */
 
 /** Decision words are exactly these (AGENTS.md). */
@@ -151,6 +151,41 @@ export interface History {
   simulated: boolean;
 }
 
+/** GET /history/summary?period=…&end=YYYY-MM-DD. "quarter" (90 days) is for the doctor report. */
+export const SUMMARY_PERIODS = ['day', 'week', 'month', 'quarter', 'year', 'all'] as const;
+export type SummaryPeriod = (typeof SUMMARY_PERIODS)[number];
+
+/** Careful + Leave events by start time: morning 06–12, afternoon 12–18, evening 18–23, night 23–06. */
+export const TIMES_OF_DAY = ['morning', 'afternoon', 'evening', 'night'] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+
+export interface DateRange {
+  from: string; // YYYY-MM-DD, inclusive
+  to: string;
+}
+
+export type AlertCounts = Record<Exclude<Decision, 'Stay'>, number>;
+
+/** GET /history/summary — history-summary.json (all the user's devices). */
+export interface HistorySummary {
+  period: SummaryPeriod;
+  range: DateRange;
+  devices: Pick<Device, 'id' | 'name' | 'mode'>[];
+  counts: Record<Decision, number>; // events per decision
+  /** The same-length range just before; null for "all". */
+  previous: { range: DateRange; counts: Record<Decision, number> } | null;
+  hours: Record<Decision, number>; // hours spent in each decision
+  top_types: { type: PollutionClass; count: number; likely_source: LikelySource | null }[];
+  time_of_day: Record<TimeOfDay, number>;
+  /** Per day (day, week, month, quarter) or per month (year, all; start = the 1st). */
+  buckets: { unit: 'day' | 'month'; items: ({ start: string } & AlertCounts)[] };
+  /** Up to 3: most Leave, then most Careful, newer first. */
+  worst_days: { date: string; counts: AlertCounts; event: HistoryEvent }[];
+  /** Newest first, at most 100: every event for day; Careful + Leave up to quarter; Leave only for year / all. */
+  events: HistoryEvent[];
+  simulated: boolean;
+}
+
 /** GET /events/{id} — event.json */
 export interface EventDetail extends Assessment {
   id: string;
@@ -165,10 +200,15 @@ export interface EventDetail extends Assessment {
 
 export type ContactStatus = 'confirmed' | 'pending';
 
+/** Who the contact is to the user; relation_label is their own word when relation is "other". */
+export const RELATIONS = ['mum', 'dad', 'sibling', 'partner', 'friend', 'teacher', 'doctor', 'other'] as const;
+export type Relation = (typeof RELATIONS)[number];
+
 export interface Contact {
   id: string;
   name: string;
-  relation: string | null;
+  relation: Relation | null;
+  relation_label: string | null;
   phone: string; // E.164
   email: string | null;
   /** Contacts get alerts only after they confirm by SMS (AGENTS.md). */
@@ -183,10 +223,29 @@ export interface ContactList {
 export const CONDITIONS = ['asthma', 'allergy', 'copd', 'child', 'none'] as const;
 export type Condition = (typeof CONDITIONS)[number];
 
+/** Optional profile details (PUT /me/profile). Every field is optional; no medication names. */
+export const PROFILE_FOR = ['self', 'child', 'other'] as const;
+export type ProfileFor = (typeof PROFILE_FOR)[number];
+export const SEVERITIES = ['mild', 'moderate', 'severe'] as const;
+export type Severity = (typeof SEVERITIES)[number];
+export const TRIGGERS = ['dust', 'smoke', 'perfume', 'cooking', 'cold_air', 'other'] as const;
+export type Trigger = (typeof TRIGGERS)[number];
+
+export interface Profile {
+  for?: ProfileFor;
+  severity?: Severity;
+  triggers?: Trigger[];
+  /** Has a reliever inhaler: only then does the advice mention it. */
+  has_reliever?: boolean;
+  notes?: string | null;
+}
+
 export interface User {
   id: string;
   email: string;
   condition: Condition | null; // null until the profile step is done
+  /** null until the user gives details (they can skip). */
+  profile?: Profile | null;
   language: 'en' | 'ar';
 }
 
@@ -198,9 +257,10 @@ export interface AuthSession {
   user: User;
 }
 
-/** PUT /me/profile request. Response: User — me.json */
+/** PUT /me/profile request: any subset; profile: null clears the details. Response: User — me.json */
 export interface ProfileUpdate {
-  condition: Condition;
+  condition?: Condition;
+  profile?: Profile | null;
 }
 
 export interface LoginRequest {
@@ -239,6 +299,8 @@ export interface Feedback {
 /** POST /contacts request. The contact gets an SMS and stays pending until they confirm. */
 export interface NewContact {
   name: string;
+  relation: Relation | null;
+  relation_label: string | null;
   phone: string; // E.164
   email: string | null;
 }

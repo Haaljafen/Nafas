@@ -3,6 +3,7 @@
  * Contacts are only alerted after they confirm (AGENTS.md).
  */
 import { useFocusEffect } from 'expo-router';
+import type { TFunction } from 'i18next';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
@@ -18,6 +19,12 @@ const PHONE_EXAMPLE = '+973 3300 0000';
 export function normalizePhone(input: string): string | null {
   const compact = input.replace(/[\s\-().]/g, '');
   return /^\+\d{8,15}$/.test(compact) ? compact : null;
+}
+
+/** The user's own word for "other", else the translated relation; null when none was given. */
+export function relationText(t: TFunction, contact: Pick<Contact, 'relation' | 'relation_label'>): string | null {
+  if (contact.relation_label?.trim()) return contact.relation_label.trim();
+  return contact.relation && contact.relation !== 'other' ? t(`relation.${contact.relation}`) : null;
 }
 
 export default function ContactsScreen() {
@@ -95,19 +102,20 @@ function ContactRow({ contact, index, first }: { contact: Contact; index: number
   const confirmed = contact.status === 'confirmed';
   const tone = confirmed ? decisionColors.Stay : decisionColors.Careful;
   const status = confirmed ? t('contacts.confirmed') : t('contacts.waiting');
+  const relation = relationText(t, contact);
   return (
     <View
       accessible
-      accessibilityLabel={[contact.name, contact.relation, status].filter(Boolean).join(', ')}
+      accessibilityLabel={[contact.name, relation, status].filter(Boolean).join(', ')}
       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.ml, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line }}
     >
       <Avatar name={contact.name} index={index} />
       <View style={{ flex: 1, minWidth: 0, gap: 3, alignItems: 'flex-start' }}>
         <Text variant="body" weight="bold" numberOfLines={1}>
           {contact.name}
-          {contact.relation ? (
+          {relation ? (
             <Text variant="small" color={colors.ink2}>
-              {` · ${contact.relation}`}
+              {` · ${relation}`}
             </Text>
           ) : null}
         </Text>
@@ -193,7 +201,7 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
     setBusy(true);
     setMessage(null);
     try {
-      const saved = await addContact({ name: name.trim(), phone: phoneE164, email: email.trim() || null });
+      const saved = await addContact({ name: name.trim(), relation: null, relation_label: null, phone: phoneE164, email: email.trim() || null });
       onAdded(saved);
       setName('');
       setPhone('');

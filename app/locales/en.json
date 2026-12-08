@@ -388,5 +388,15 @@
     "addFailed": "Couldn’t add this contact. Please try again.",
     "empty": "No contacts yet. Add someone who can help if the air turns bad.",
     "failed": "Couldn’t load your contacts."
+  },
+  "relation": {
+    "mum": "Mum",
+    "dad": "Dad",
+    "sibling": "Sibling",
+    "partner": "Partner",
+    "friend": "Friend",
+    "teacher": "Teacher",
+    "doctor": "Doctor",
+    "other": "Other"
   }
 }

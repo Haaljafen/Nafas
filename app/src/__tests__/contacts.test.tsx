@@ -30,9 +30,9 @@ describe.each(['en', 'ar'] as const)('Contacts (%s)', (lang) => {
 
   it('lists contacts with Confirmed / Waiting status', async () => {
     await renderIn(lang, <ContactsScreen />);
-    expect(await screen.findByLabelText(`Fatima, Mum, ${L.contacts.confirmed}`)).toBeOnTheScreen();
-    expect(screen.getByLabelText(`Ali, Brother, ${L.contacts.confirmed}`)).toBeOnTheScreen();
-    expect(screen.getByLabelText(`Noor, Friend, ${L.contacts.waiting}`)).toBeOnTheScreen();
+    expect(await screen.findByLabelText(`Fatima, ${L.relation.mum}, ${L.contacts.confirmed}`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(`Ali, ${L.relation.sibling}, ${L.contacts.confirmed}`)).toBeOnTheScreen();
+    expect(screen.getByLabelText(`Noor, ${L.relation.friend}, ${L.contacts.waiting}`)).toBeOnTheScreen();
     expect(screen.getByText(L.contacts.note)).toBeOnTheScreen();
   });
 
@@ -55,7 +55,7 @@ describe.each(['en', 'ar'] as const)('Contacts (%s)', (lang) => {
     await fireEvent.changeText(screen.getByLabelText(L.contacts.phone), '+973 3300 0004');
     await fireEvent.press(screen.getByText(L.contacts.add));
     expect(await screen.findByText(fill(L.contacts.added, { name: 'Mariam' }))).toBeOnTheScreen();
-    expect(spy).toHaveBeenCalledWith({ name: 'Mariam', phone: '+97333000004', email: null });
+    expect(spy).toHaveBeenCalledWith({ name: 'Mariam', relation: null, relation_label: null, phone: '+97333000004', email: null });
     expect(screen.getByLabelText(`Mariam, ${L.contacts.waiting}`)).toBeOnTheScreen();
     expect(screen.getByText(fill(L.contacts.notReplied, { name: 'Mariam' }))).toBeOnTheScreen();
   });

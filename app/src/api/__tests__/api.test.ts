@@ -94,8 +94,8 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
 
   it('addContact keeps the new contact (pending) for later getContacts calls', async () => {
     api.resetMockContacts();
-    const saved = await api.addContact({ name: 'Mariam', phone: '+97333000004', email: null });
-    expect(saved).toMatchObject({ name: 'Mariam', phone: '+97333000004', email: null, relation: null, status: 'pending' });
+    const saved = await api.addContact({ name: 'Mariam', relation: 'other', relation_label: 'Aunt', phone: '+97333000004', email: null });
+    expect(saved).toMatchObject({ name: 'Mariam', phone: '+97333000004', email: null, relation: 'other', relation_label: 'Aunt', status: 'pending' });
     expect((await api.getContacts()).contacts.map((c) => c.name)).toEqual(['Fatima', 'Ali', 'Noor', 'Mariam']);
     api.resetMockContacts();
   });
@@ -150,7 +150,7 @@ describe('live mode (EXPO_PUBLIC_USE_MOCK=false)', () => {
     ['POST', '/devices/nafas-sim-01/answers', () => api.sendAnswer('nafas-sim-01', { label: 'unsure', note: null }), { label: 'unsure', note: null }],
     ['POST', '/devices', () => api.addDevice({ device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }), { device_id: 'NF-2048-BH', name: 'Majlis', mode: 'on_the_go' }],
     ['POST', '/sos', () => api.sendSos({ device_id: 'nafas-sim-01' }), { device_id: 'nafas-sim-01' }],
-    ['POST', '/contacts', () => api.addContact({ name: 'Mariam', phone: '+97333000004', email: null }), { name: 'Mariam', phone: '+97333000004', email: null }],
+    ['POST', '/contacts', () => api.addContact({ name: 'Mariam', relation: 'other', relation_label: 'Aunt', phone: '+97333000004', email: null }), { name: 'Mariam', relation: 'other', relation_label: 'Aunt', phone: '+97333000004', email: null }],
     ['POST', '/events/evt-1/feedback', () => api.sendFeedback('evt-1', { correct: true, label: null }), { correct: true, label: null }],
   ] as const)('%s %s sends the request body', async (method, path, call, body) => {
     const fetchSpy = okResponse({});

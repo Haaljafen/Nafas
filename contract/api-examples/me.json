@@ -2,5 +2,15 @@
   "id": "usr-01",
   "email": "demo@example.com",
   "condition": "asthma",
-  "language": "en"
+  "language": "en",
+  "profile": {
+    "for": "self",
+    "severity": "moderate",
+    "triggers": [
+      "dust",
+      "smoke"
+    ],
+    "has_reliever": true,
+    "notes": null
+  }
 }

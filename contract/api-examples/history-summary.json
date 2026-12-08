@@ -1,0 +1,293 @@
+{
+  "period": "week",
+  "range": {
+    "from": "2026-12-01",
+    "to": "2026-12-07"
+  },
+  "devices": [
+    {
+      "id": "nafas-sim-01",
+      "name": "Bedroom",
+      "mode": "room"
+    }
+  ],
+  "counts": {
+    "Stay": 7,
+    "Careful": 6,
+    "Leave": 3
+  },
+  "previous": {
+    "range": {
+      "from": "2026-11-24",
+      "to": "2026-11-30"
+    },
+    "counts": {
+      "Stay": 7,
+      "Careful": 3,
+      "Leave": 0
+    }
+  },
+  "hours": {
+    "Stay": 149.7,
+    "Careful": 15.0,
+    "Leave": 3.3
+  },
+  "top_types": [
+    {
+      "type": "smoke",
+      "count": 4,
+      "likely_source": "bakhoor"
+    },
+    {
+      "type": "stuffy",
+      "count": 3,
+      "likely_source": null
+    },
+    {
+      "type": "dust",
+      "count": 1,
+      "likely_source": null
+    },
+    {
+      "type": "smell",
+      "count": 1,
+      "likely_source": null
+    }
+  ],
+  "time_of_day": {
+    "morning": 3,
+    "afternoon": 2,
+    "evening": 4,
+    "night": 0
+  },
+  "buckets": {
+    "unit": "day",
+    "items": [
+      {
+        "start": "2026-12-01",
+        "Careful": 1,
+        "Leave": 0
+      },
+      {
+        "start": "2026-12-02",
+        "Careful": 2,
+        "Leave": 0
+      },
+      {
+        "start": "2026-12-03",
+        "Careful": 1,
+        "Leave": 1
+      },
+      {
+        "start": "2026-12-04",
+        "Careful": 0,
+        "Leave": 0
+      },
+      {
+        "start": "2026-12-05",
+        "Careful": 0,
+        "Leave": 1
+      },
+      {
+        "start": "2026-12-06",
+        "Careful": 1,
+        "Leave": 0
+      },
+      {
+        "start": "2026-12-07",
+        "Careful": 1,
+        "Leave": 1
+      }
+    ]
+  },
+  "worst_days": [
+    {
+      "date": "2026-12-07",
+      "counts": {
+        "Careful": 1,
+        "Leave": 1
+      },
+      "event": {
+        "id": "evt-20261207-2015",
+        "started_at": "2026-12-07T20:15:00+03:00",
+        "decision": "Leave",
+        "type": "smoke",
+        "likely_source": "bakhoor",
+        "confidence": 0.87,
+        "answer": {
+          "label": "smoke",
+          "note": "Bakhoor in the bedroom",
+          "answered_at": "2026-12-07T20:17:05+03:00"
+        },
+        "simulated": true
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "counts": {
+        "Careful": 1,
+        "Leave": 1
+      },
+      "event": {
+        "id": "evt-20261203-2210",
+        "started_at": "2026-12-03T22:10:00+03:00",
+        "decision": "Leave",
+        "type": "smoke",
+        "likely_source": "bakhoor",
+        "confidence": 0.89,
+        "answer": {
+          "label": "smoke",
+          "note": "Bakhoor, family visit",
+          "answered_at": "2026-12-03T22:13:00+03:00"
+        },
+        "simulated": true
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "counts": {
+        "Careful": 0,
+        "Leave": 1
+      },
+      "event": {
+        "id": "evt-20261205-2045",
+        "started_at": "2026-12-05T20:45:00+03:00",
+        "decision": "Leave",
+        "type": "smoke",
+        "likely_source": null,
+        "confidence": 0.81,
+        "answer": {
+          "label": "unsure",
+          "note": null,
+          "answered_at": "2026-12-05T20:47:00+03:00"
+        },
+        "simulated": true
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-20261207-2015",
+      "started_at": "2026-12-07T20:15:00+03:00",
+      "decision": "Leave",
+      "type": "smoke",
+      "likely_source": "bakhoor",
+      "confidence": 0.87,
+      "answer": {
+        "label": "smoke",
+        "note": "Bakhoor in the bedroom",
+        "answered_at": "2026-12-07T20:17:05+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261207-1342",
+      "started_at": "2026-12-07T13:42:00+03:00",
+      "decision": "Careful",
+      "type": "smell",
+      "likely_source": null,
+      "confidence": 0.78,
+      "answer": {
+        "label": "smell",
+        "note": "Cleaning spray in the kitchen",
+        "answered_at": "2026-12-07T13:44:20+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261206-0930",
+      "started_at": "2026-12-06T09:30:00+03:00",
+      "decision": "Careful",
+      "type": "stuffy",
+      "likely_source": null,
+      "confidence": 0.82,
+      "answer": {
+        "label": "stuffy",
+        "note": "Stuffy classroom",
+        "answered_at": "2026-12-06T09:32:00+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261205-2045",
+      "started_at": "2026-12-05T20:45:00+03:00",
+      "decision": "Leave",
+      "type": "smoke",
+      "likely_source": null,
+      "confidence": 0.81,
+      "answer": {
+        "label": "unsure",
+        "note": null,
+        "answered_at": "2026-12-05T20:47:00+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261203-2210",
+      "started_at": "2026-12-03T22:10:00+03:00",
+      "decision": "Leave",
+      "type": "smoke",
+      "likely_source": "bakhoor",
+      "confidence": 0.89,
+      "answer": {
+        "label": "smoke",
+        "note": "Bakhoor, family visit",
+        "answered_at": "2026-12-03T22:13:00+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261203-2135",
+      "started_at": "2026-12-03T21:35:00+03:00",
+      "decision": "Careful",
+      "type": "smoke",
+      "likely_source": "bakhoor",
+      "confidence": 0.74,
+      "answer": null,
+      "simulated": true
+    },
+    {
+      "id": "evt-20261202-1520",
+      "started_at": "2026-12-02T15:20:00+03:00",
+      "decision": "Careful",
+      "type": "dust",
+      "likely_source": null,
+      "confidence": 0.8,
+      "answer": {
+        "label": "dust",
+        "note": "Dusty wind outside",
+        "answered_at": "2026-12-02T15:22:00+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261202-1005",
+      "started_at": "2026-12-02T10:05:00+03:00",
+      "decision": "Careful",
+      "type": "stuffy",
+      "likely_source": null,
+      "confidence": 0.85,
+      "answer": {
+        "label": "stuffy",
+        "note": "Stuffy classroom",
+        "answered_at": "2026-12-02T10:07:00+03:00"
+      },
+      "simulated": true
+    },
+    {
+      "id": "evt-20261201-0940",
+      "started_at": "2026-12-01T09:40:00+03:00",
+      "decision": "Careful",
+      "type": "stuffy",
+      "likely_source": null,
+      "confidence": 0.83,
+      "answer": {
+        "label": "stuffy",
+        "note": "Stuffy classroom",
+        "answered_at": "2026-12-01T09:42:00+03:00"
+      },
+      "simulated": true
+    }
+  ],
+  "simulated": true
+}
