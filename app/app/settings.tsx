@@ -59,7 +59,8 @@ export default function SettingsScreen() {
         style: 'destructive',
         onPress: async () => {
           await clearSession();
-          router.replace('/welcome');
+          // The guard first takes the app back to Welcome; then open Sign in on top (the language is already chosen).
+          setTimeout(() => router.push({ pathname: '/sign-in', params: { mode: 'signin' } }), 0);
         },
       },
     ]);

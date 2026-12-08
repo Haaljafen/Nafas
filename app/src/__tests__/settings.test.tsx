@@ -9,8 +9,9 @@ import { locales, renderIn } from '@/test-utils';
 import SettingsScreen from '../../app/settings';
 
 const mockReplace = jest.fn();
+const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ replace: mockReplace, back: jest.fn(), canGoBack: () => true }),
+  useRouter: () => ({ replace: mockReplace, push: mockPush, back: jest.fn(), canGoBack: () => true }),
   Link: ({ children }: { children: unknown }) => children,
 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
@@ -20,6 +21,7 @@ beforeEach(async () => {
   jest.restoreAllMocks();
   jest.mocked(setLanguage).mockClear();
   mockReplace.mockClear();
+  mockPush.mockClear();
   api.resetMockSettings();
   await updateSession({ token: 't', device: { id: 'NF-2048-BH', name: 'Bedroom', mode: 'room' } });
 });
@@ -73,6 +75,6 @@ describe.each(['en', 'ar'] as const)('Settings (%s)', (lang) => {
       await buttons.find((b) => b.style === 'destructive')!.onPress!();
     });
     expect(getSession()).toMatchObject({ token: null, device: null });
-    expect(mockReplace).toHaveBeenCalledWith('/welcome');
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith({ pathname: '/sign-in', params: { mode: 'signin' } }));
   });
 });

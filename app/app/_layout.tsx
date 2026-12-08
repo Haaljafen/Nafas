@@ -40,7 +40,7 @@ export default function RootLayout() {
           <Stack.Screen name="profile" />
           <Stack.Screen name="add-device" />
         </Stack.Protected>
-        {/* Later launches open Home. Signing out goes back to Welcome. */}
+        {/* Later launches open Home. Signing out goes to Sign in. */}
         <Stack.Protected guard={onboarded} redirectTo="/welcome">
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="event/[id]" />
