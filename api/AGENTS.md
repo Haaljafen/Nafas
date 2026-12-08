@@ -25,4 +25,26 @@ api/
 ```
 
 ## Endpoints
-POST /ingest/iotda · POST /auth/register · POST /auth/login · PUT /me/profile · POST /devices · GET /devices/{id}/state · GET /devices/{id}/history · POST /events/{id}/label · POST /devices/{id}/ok · POST /devices/{id}/sos · GET/POST/DELETE /contacts · POST /contacts/optin · GET /live/{token} · GET /demo · GET /health
+Request and response shapes: one example file per endpoint in `contract/api-examples/` (the README there is the source of truth; keep this list in step with it).
+
+| Endpoint | Example |
+|---|---|
+| `GET /health` | — |
+| `POST /ingest/iotda` | IoTDA push wrapper (`contract/README.md`) |
+| `POST /auth/register`, `POST /auth/login` | auth-login.json |
+| `PUT /me/profile` | me.json |
+| `GET /me/settings`, `PUT /me/settings` | settings.json |
+| `POST /devices`, `GET /devices/{id}` | device.json |
+| `GET /devices/{id}/state` | device-state.json, device-state-stay.json, device-state-careful.json |
+| `GET /devices/{id}/history?date=YYYY-MM-DD` | history.json |
+| `GET /history/summary?period=day\|week\|month\|quarter\|year\|all&end=YYYY-MM-DD` | history-summary.json |
+| `POST /devices/{id}/answers` | answer.json |
+| `GET /events/{id}` | event.json |
+| `POST /events/{id}/ok` | event-ok.json |
+| `POST /events/{id}/feedback` | feedback.json |
+| `POST /sos` | sos.json |
+| `GET /contacts` | contacts.json |
+| `POST /contacts`, `POST /contacts/{id}/resend` | contact.json |
+| `POST /contacts/optin` | — (link in the confirmation SMS; #23) |
+| `GET /live/{token}` | — (web page, `web/`) |
+| `GET /demo` | — (web page, `web/`) |
