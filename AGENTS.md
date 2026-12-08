@@ -3,6 +3,8 @@
 Instructions for AI coding agents (Claude Code, Kiro, CodeArts Agent, Copilot, Cursor) and for humans new to the repo.
 Read this file fully before changing code. Each folder may have its own `AGENTS.md` with extra rules; the closest one wins.
 
+Any AI agent: this file is the source of truth; tool-specific files only point here (CLAUDE.md, .kiro/steering/, .github/copilot-instructions.md, GEMINI.md, .cursor/rules/nafas.mdc, .windsurfrules; Codex reads this file directly).
+
 ## What Nafas is
 
 A small air sensor + app that tells people with asthma whether the air around them is safe.
