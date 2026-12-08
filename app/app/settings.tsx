@@ -1,5 +1,5 @@
 /** Settings (design frame 12): language, night mode, the device, sign out. The Developer section shows in dev builds only. */
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, Switch, View } from 'react-native';
@@ -270,6 +270,7 @@ function Value({ children, ltr = false }: { children: string; ltr?: boolean }) {
 /** Dev builds only: never shown in the release APK. */
 function DeveloperSection() {
   const { t } = useTranslation();
+  const router = useRouter();
   const [scenario, setScenario] = useState<Decision>(getMockScenario());
   const { useMock } = apiConfig();
 
@@ -325,28 +326,27 @@ function DeveloperSection() {
         </View>
       ) : null}
 
-      <Link href="/dev/preview" asChild>
-        <Pressable
-          accessibilityRole="link"
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.lg,
-            minHeight: 52,
-            paddingHorizontal: spacing.xxl,
-            borderRadius: radius.chip,
-            backgroundColor: colors.card,
-            borderWidth: 1,
-            borderColor: colors.line,
-            opacity: pressed ? 0.7 : 1,
-          })}
-        >
-          <Icon name="logo" size={22} color={colors.teal} />
-          <Text variant="body" weight="semibold" style={{ flex: 1 }}>
-            {t('dev.componentPreview')}
-          </Text>
-        </Pressable>
-      </Link>
+      <Pressable
+        onPress={() => router.push('/dev/preview')}
+        accessibilityRole="link"
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.lg,
+          minHeight: 52,
+          paddingHorizontal: spacing.xxl,
+          borderRadius: radius.chip,
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.line,
+          opacity: pressed ? 0.7 : 1,
+        })}
+      >
+        <Icon name="logo" size={22} color={colors.teal} />
+        <Text variant="body" weight="semibold" style={{ flex: 1 }}>
+          {t('dev.componentPreview')}
+        </Text>
+      </Pressable>
     </View>
   );
 }
