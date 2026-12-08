@@ -132,7 +132,7 @@ export function reportHtml({ summary, user, t, lang, today }: ReportInput): stri
 <meta name="viewport" content="width=595">
 <style>
   @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { width: 595px; min-height: 842px; padding: 30px 32px 24px; font-family: ${lang === 'ar' ? '"Geeza Pro", ' : ''}-apple-system, "Helvetica Neue", Arial, sans-serif; color: ${colors.ink}; font-size: 9px; line-height: 1.35; background: #fff; }
   b { font-weight: 700; }
   .head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 2px solid ${colors.teal}; }

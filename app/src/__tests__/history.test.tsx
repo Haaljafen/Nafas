@@ -135,6 +135,15 @@ describe.each(['en', 'ar'] as const)('History (%s)', (lang) => {
     expect(screen.getByText(new RegExp(`^${L.history.leaveList.split(' (')[0]} \\(\\d+\\)$`))).toBeOnTheScreen();
   });
 
+  it('the report card opens the doctor report for a matching period', async () => {
+    await renderIn(lang, <HistoryScreen />);
+    await fireEvent.press(await screen.findByLabelText(`${L.report.cardTitle}. ${L.report.cardSub}`));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/report', params: { period: 'week' } });
+    await openPeriod('all');
+    await fireEvent.press(await screen.findByLabelText(`${L.report.cardTitle}. ${L.report.cardSub}`));
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/report', params: { period: 'quarter' } });
+  });
+
   it('says so when a period can’t load', async () => {
     await renderIn(lang, <HistoryScreen />);
     await screen.findByText(L.badge.simulated);

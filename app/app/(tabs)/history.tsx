@@ -245,6 +245,7 @@ function DayView({ summary }: { summary: HistorySummary }) {
           </View>
         </>
       )}
+      <ReportCard period="day" />
     </>
   );
 }
@@ -330,6 +331,45 @@ function TimelineRow({ event, last }: { event: HistoryEvent; last: boolean }) {
   );
 }
 
+/** The doctor report's period for a History period (it offers a week, 30 days or 3 months). */
+const REPORT_PERIOD = { day: 'week', week: 'week', month: 'month', year: 'quarter', all: 'quarter' } as const;
+
+function ReportCard({ period }: { period: HistoryPeriod }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/report', params: { period: REPORT_PERIOD[period] } })}
+      accessibilityRole="button"
+      accessibilityLabel={`${t('report.cardTitle')}. ${t('report.cardSub')}`}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.lg,
+        padding: spacing.xl,
+        borderRadius: radius.large,
+        borderWidth: 1.5,
+        borderColor: colors.teal,
+        backgroundColor: colors.card,
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <View style={{ width: 44, height: 44, borderRadius: radius.small, backgroundColor: colors.teal, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="document" size={22} color={colors.white} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text variant="body" weight="bold">
+          {t('report.cardTitle')}
+        </Text>
+        <Text variant="label" weight="regular" color={colors.ink2}>
+          {t('report.cardSub')}
+        </Text>
+      </View>
+      <Icon name="chevronForward" size={20} color={colors.teal} flipRTL />
+    </Pressable>
+  );
+}
+
 // ─── Week / Month / Year / All ───────────────────────────────────────────────
 /** Percent of the time in one decision, "<1" for a little above zero. */
 export function percentText(t: TFunction, hours: Record<Decision, number>, decision: Decision): string {
@@ -364,9 +404,10 @@ function PeriodView({ summary, period }: { summary: HistorySummary; period: Excl
         <>
           <EventsChart summary={summary} title={byMonth ? t('history.eventsPerMonth') : t('history.eventsPerDay')} />
           <WorstDays summary={summary} withYear={byMonth} />
-          <EventList summary={summary} withYear={byMonth} />
         </>
       )}
+      <ReportCard period={period} />
+      {total === 0 ? null : <EventList summary={summary} withYear={byMonth} />}
     </>
   );
 }
