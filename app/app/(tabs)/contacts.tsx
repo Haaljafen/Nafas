@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { addContact, type Contact, getContacts, resendContactSms } from '@/api';
+import { addContact, type Contact, getContacts, RELATIONS, type Relation, resendContactSms } from '@/api';
 import { Avatar, Button, Icon, Text, TextField } from '@/components';
 import { colors, decisionColors, radius, spacing } from '@/theme';
 
@@ -45,8 +45,6 @@ export default function ContactsScreen() {
       };
     }, []),
   );
-
-  const pending = (contacts ?? []).filter((c) => c.status === 'pending');
 
   return (
     <ScrollView
@@ -88,10 +86,6 @@ export default function ContactsScreen() {
         </View>
       )}
 
-      {pending.map((c) => (
-        <ResendRow key={c.id} contact={c} />
-      ))}
-
       <AddContactForm onAdded={(c) => setContacts((list) => [...(list ?? []), c])} />
     </ScrollView>
   );
@@ -103,79 +97,61 @@ function ContactRow({ contact, index, first }: { contact: Contact; index: number
   const tone = confirmed ? decisionColors.Stay : decisionColors.Careful;
   const status = confirmed ? t('contacts.confirmed') : t('contacts.waiting');
   const relation = relationText(t, contact);
-  return (
-    <View
-      accessible
-      accessibilityLabel={[contact.name, relation, status].filter(Boolean).join(', ')}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.ml, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line }}
-    >
-      <Avatar name={contact.name} index={index} />
-      <View style={{ flex: 1, minWidth: 0, gap: 3, alignItems: 'flex-start' }}>
-        <Text variant="body" weight="bold" numberOfLines={1}>
-          {contact.name}
-          {relation ? (
-            <Text variant="small" color={colors.ink2}>
-              {` · ${relation}`}
-            </Text>
-          ) : null}
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 26, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: tone.tint }}>
-          <Icon name={confirmed ? 'check' : 'clock'} size={14} strokeWidth={confirmed ? 2.8 : 2.4} color={tone.text} />
-          <Text variant="caption" weight="bold" color={tone.text} style={{ fontSize: 12.5 }}>
-            {status}
-          </Text>
-        </View>
-      </View>
-    </View>
-  );
-}
+  const [resend, setResend] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
 
-function ResendRow({ contact }: { contact: Contact }) {
-  const { t } = useTranslation();
-  const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
-
-  const resend = async () => {
-    setState('busy');
+  const send = async () => {
+    setResend('busy');
     try {
       await resendContactSms(contact.id);
-      setState('sent');
+      setResend('sent');
     } catch {
-      setState('failed');
+      setResend('failed');
     }
   };
 
-  const message =
-    state === 'sent'
-      ? t('contacts.resent', { name: contact.name })
-      : state === 'failed'
-        ? t('contacts.resendFailed')
-        : t('contacts.notReplied', { name: contact.name });
-
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: -spacing.xs }}>
-      <Text variant="label" weight="regular" color={state === 'failed' ? decisionColors.Leave.text : colors.ink2} accessibilityLiveRegion="polite" style={{ flex: 1 }}>
-        {message}
-      </Text>
-      {state === 'sent' ? null : (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.ml, borderTopWidth: first ? 0 : 1, borderTopColor: colors.line }}>
+      <View accessible accessibilityLabel={[contact.name, relation, status].filter(Boolean).join(', ')} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
+        <Avatar name={contact.name} index={index} />
+        <View style={{ flex: 1, minWidth: 0, gap: 3, alignItems: 'flex-start' }}>
+          <Text variant="body" weight="bold" numberOfLines={1}>
+            {contact.name}
+            {relation ? (
+              <Text variant="small" color={colors.ink2}>
+                {` · ${relation}`}
+              </Text>
+            ) : null}
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 26, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: tone.tint }}>
+            <Icon name={confirmed ? 'check' : 'clock'} size={14} strokeWidth={confirmed ? 2.8 : 2.4} color={tone.text} />
+            <Text variant="caption" weight="bold" color={tone.text} style={{ fontSize: 12.5 }}>
+              {status}
+            </Text>
+          </View>
+          {resend === 'sent' || resend === 'failed' ? (
+            <Text variant="caption" weight="regular" color={resend === 'failed' ? decisionColors.Leave.text : colors.ink2} accessibilityLiveRegion="polite">
+              {resend === 'sent' ? t('contacts.resent', { name: contact.name }) : t('contacts.resendFailed')}
+            </Text>
+          ) : null}
+        </View>
+      </View>
+      {confirmed ? null : (
         <Pressable
-          onPress={resend}
-          disabled={state === 'busy'}
+          onPress={send}
+          disabled={resend === 'busy' || resend === 'sent'}
           accessibilityRole="button"
-          accessibilityHint={t('contacts.notReplied', { name: contact.name })}
-          style={({ pressed }) => ({
-            height: 36,
-            paddingHorizontal: spacing.lg,
-            borderRadius: radius.small,
-            borderWidth: 1.5,
-            borderColor: colors.line,
-            backgroundColor: colors.card,
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: pressed || state === 'busy' ? 0.7 : 1,
-          })}
+          accessibilityLabel={t('contacts.resendA11y', { name: contact.name })}
+          accessibilityState={{ disabled: resend === 'busy' || resend === 'sent', busy: resend === 'busy' }}
+          hitSlop={8}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: 44, alignSelf: 'flex-start', opacity: pressed ? 0.6 : 1 })}
         >
-          <Text variant="label" weight="semibold" color={colors.teal}>
-            {t('contacts.resend')}
+          {resend === 'busy' ? (
+            <ActivityIndicator size="small" color={colors.teal} />
+          ) : (
+            <Icon name={resend === 'sent' ? 'check' : 'refresh'} size={16} strokeWidth={2.4} color={resend === 'sent' ? decisionColors.Stay.text : colors.teal} />
+          )}
+          <Text variant="label" weight="semibold" color={resend === 'sent' ? decisionColors.Stay.text : colors.teal}>
+            {resend === 'sent' ? t('contacts.sent') : t('contacts.resendShort')}
           </Text>
         </Pressable>
       )}
@@ -188,6 +164,8 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [relation, setRelation] = useState<Relation | null>(null);
+  const [relationLabel, setRelationLabel] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -201,11 +179,19 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
     setBusy(true);
     setMessage(null);
     try {
-      const saved = await addContact({ name: name.trim(), relation: null, relation_label: null, phone: phoneE164, email: email.trim() || null });
+      const saved = await addContact({
+        name: name.trim(),
+        relation,
+        relation_label: relation === 'other' ? relationLabel.trim() || null : null,
+        phone: phoneE164,
+        email: email.trim() || null,
+      });
       onAdded(saved);
       setName('');
       setPhone('');
       setEmail('');
+      setRelation(null);
+      setRelationLabel('');
       setMessage({ ok: true, text: t('contacts.added', { name: saved.name }) });
     } catch {
       setMessage({ ok: false, text: t('contacts.addFailed') });
@@ -222,6 +208,34 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
       <View style={{ flexDirection: 'row' }}>
         <TextField size="sm" label={t('contacts.name')} placeholder={t('contacts.namePlaceholder')} value={name} onChangeText={setName} autoComplete="name" textContentType="name" returnKeyType="next" />
       </View>
+      <View style={{ gap: spacing.sm }}>
+        <Text variant="label" weight="semibold" color={colors.ink}>
+          {t('contacts.relation')}
+        </Text>
+        <View accessibilityRole="radiogroup" accessibilityLabel={t('contacts.relation')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+          {RELATIONS.map((r) => {
+            const on = relation === r;
+            return (
+              <Pressable
+                key={r}
+                onPress={() => setRelation(on ? null : r)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                style={{ height: 36, paddingHorizontal: spacing.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: on ? colors.teal : colors.line, backgroundColor: on ? colors.tealTint : colors.card, justifyContent: 'center' }}
+              >
+                <Text variant="label" weight={on ? 'bold' : 'semibold'} color={on ? colors.tealDark : colors.ink}>
+                  {t(`relation.${r}`)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+      {relation === 'other' ? (
+        <View style={{ flexDirection: 'row' }}>
+          <TextField size="sm" label={t('contacts.otherLabel')} placeholder={t('contacts.otherPlaceholder')} value={relationLabel} onChangeText={setRelationLabel} maxLength={30} />
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: spacing.md }}>
         <TextField
           size="sm"

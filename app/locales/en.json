@@ -447,8 +447,6 @@
     "note": "Contacts are only alerted after they confirm by SMS.",
     "confirmed": "Confirmed",
     "waiting": "Waiting for confirmation",
-    "notReplied": "{{name}} hasn’t replied to the SMS yet.",
-    "resend": "Resend SMS",
     "resent": "SMS sent again to {{name}}.",
     "resendFailed": "Couldn’t resend the SMS. Please try again.",
     "addTitle": "Add a contact",
@@ -464,7 +462,13 @@
     "added": "{{name}} will get an SMS to confirm.",
     "addFailed": "Couldn’t add this contact. Please try again.",
     "empty": "No contacts yet. Add someone who can help if the air turns bad.",
-    "failed": "Couldn’t load your contacts."
+    "failed": "Couldn’t load your contacts.",
+    "resendShort": "Resend",
+    "resendA11y": "Resend the confirmation SMS to {{name}}",
+    "sent": "Sent",
+    "relation": "Relation (optional)",
+    "otherLabel": "What are they to you?",
+    "otherPlaceholder": "e.g. Aunt"
   },
   "relation": {
     "mum": "Mum",
