@@ -236,11 +236,13 @@ function AddContactForm({ onAdded }: { onAdded: (contact: Contact) => void }) {
           textContentType="emailAddress"
         />
       </View>
-      {phoneWrong || !emailOk ? (
-        <Text variant="label" weight="regular" color={decisionColors.Leave.text} accessibilityLiveRegion="polite">
-          {phoneWrong ? t('contacts.phoneHint') : t('contacts.emailInvalid')}
-        </Text>
-      ) : null}
+      {[phoneWrong ? t('contacts.phoneHint') : null, emailOk ? null : t('contacts.emailInvalid')]
+        .filter((m): m is string => m !== null)
+        .map((m) => (
+          <Text key={m} variant="label" weight="regular" color={decisionColors.Leave.text} accessibilityLiveRegion="polite">
+            {m}
+          </Text>
+        ))}
       <Button icon="plus" label={t('contacts.add')} onPress={add} disabled={!valid} loading={busy} style={{ minHeight: 50, marginTop: spacing.xs }} />
       {message ? (
         <Text variant="small" color={message.ok ? decisionColors.Stay.text : decisionColors.Leave.text} accessibilityLiveRegion="polite">

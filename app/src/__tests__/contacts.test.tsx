@@ -67,8 +67,11 @@ describe.each(['en', 'ar'] as const)('Contacts (%s)', (lang) => {
     await fireEvent.changeText(screen.getByLabelText(L.contacts.name), 'Mariam');
     await fireEvent.changeText(screen.getByLabelText(L.contacts.phone), '33000004');
     expect(screen.getByText(L.contacts.phoneHint)).toBeOnTheScreen();
-    await fireEvent.changeText(screen.getByLabelText(L.contacts.phone), '+97333000004');
     await fireEvent.changeText(screen.getByLabelText(L.contacts.email), 'mariam@');
+    expect(screen.getByText(L.contacts.phoneHint)).toBeOnTheScreen(); // both problems at once
+    expect(screen.getByText(L.contacts.emailInvalid)).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText(L.contacts.phone), '+97333000004');
+    expect(screen.queryByText(L.contacts.phoneHint)).toBeNull();
     expect(screen.getByText(L.contacts.emailInvalid)).toBeOnTheScreen();
     await fireEvent.press(screen.getByText(L.contacts.add));
     expect(spy).not.toHaveBeenCalled();
