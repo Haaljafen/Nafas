@@ -6,7 +6,7 @@
 > **Topic 1:** Creating Innovative AI Applications Powered by Huawei Cloud
 > **Applicable fields:** Daily life and personal health; intelligent home, school, office and clinic.
 
-> **Status:** design stage.
+> **Status:** in development. App screens (mock data) and the simulator are built; API, ML, web and firmware are not yet.
 
 ---
 

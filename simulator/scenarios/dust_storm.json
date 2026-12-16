@@ -1,0 +1,8 @@
+{
+  "description": "Dusty wind gets indoors",
+  "phases": [
+    { "class": "clean", "minutes": 3 },
+    { "class": "dust", "minutes": 12 },
+    { "class": "clean", "minutes": 6 }
+  ]
+}

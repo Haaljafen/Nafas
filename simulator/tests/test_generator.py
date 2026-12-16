@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+
+import pytest
+from jsonschema import Draft202012Validator
+
+from simulator import generator as g
+
+SCHEMA = json.loads((Path(__file__).parents[2] / "contract" / "payload.schema.json").read_text())
+
+
+def minutes(phases, seed=1, warmup=False):
+    return list(g.summaries(phases, seed=seed, warmup=warmup))
+
+
+def after_clean(label, count=3):
+    """The summaries of `label`, following three clean minutes."""
+    return minutes([("clean", 3), (label, count)])[3:]
+
+
+def fine_ratio(s):
+    return s["pm25"] / max(s["pm10"], 1)
+
+
+def test_one_summary_per_minute_of_scenario():
+    assert len(minutes([("clean", 2), ("smoke", 3)])) == 5
+
+
+def test_every_report_matches_the_contract_and_says_simulated():
+    for label in g.CLASSES:
+        for props in minutes([(label, 3)], warmup=True):
+            message = g.report(props, "20261216T120000Z")
+            Draft202012Validator(SCHEMA).validate(message)
+            assert message["services"][0]["properties"]["simulated"] is True
+
+
+def test_clean_is_low_and_steady():
+    for s in minutes([("clean", 10)]):
+        assert s["pm25"] < 15 and s["co2"] < 800 and s["voc"] < 130
+        assert abs(s["pm25_rise"]) < 5 and abs(s["voc_rise"]) < 20
+
+
+def test_smoke_is_fine_particles_rising_fast():
+    first = after_clean("smoke")[0]
+    assert first["pm25_rise"] > 25 and fine_ratio(first) > 0.7
+
+
+def test_dust_is_mostly_coarse_particles():
+    last = after_clean("dust")[-1]
+    assert last["pm25"] > 35 and fine_ratio(last) < 0.5
+
+
+def test_smell_raises_gas_while_particles_stay_flat():
+    first = after_clean("smell")[0]
+    assert first["voc_rise"] > 100 and first["nox"] > 5 and abs(first["pm25_rise"]) < 5
+
+
+def test_stuffy_climbs_above_1000_ppm():
+    values = [s["co2"] for s in after_clean("stuffy", 10)]
+    assert values[0] < values[3] < values[-1] and values[-1] > 1000
+
+
+def test_air_recovers_after_an_event():
+    last = minutes([("smoke", 3), ("clean", 10)])[-1]
+    assert last["pm25"] < 15
+
+
+def test_gas_sensor_reads_zero_while_warming_up():
+    state = list(g.raw_readings([("clean", 2)], seed=1, warmup=True))
+    assert all(r["voc"] == 0 and r["nox"] == 0 for _, r in state[:22])
+    assert state[-1][1]["voc"] > 80
+
+
+def test_same_seed_gives_same_data():
+    assert minutes([("dust", 2)], seed=7) == minutes([("dust", 2)], seed=7)
+    assert minutes([("dust", 2)], seed=7) != minutes([("dust", 2)], seed=8)
+
+
+def test_unknown_class_is_rejected():
+    with pytest.raises(ValueError, match="fog"):
+        minutes([("fog", 1)])

@@ -1,0 +1,8 @@
+{
+  "description": "A full classroom with closed windows, then a break with windows open",
+  "phases": [
+    { "class": "clean", "minutes": 3 },
+    { "class": "stuffy", "minutes": 15 },
+    { "class": "clean", "minutes": 10 }
+  ]
+}

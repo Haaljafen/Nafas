@@ -1,0 +1,10 @@
+{
+  "description": "Vape mist in a cafe (the class is smoke or mist)",
+  "phases": [
+    { "class": "clean", "minutes": 3 },
+    { "class": "smoke", "minutes": 2 },
+    { "class": "clean", "minutes": 2 },
+    { "class": "smoke", "minutes": 3 },
+    { "class": "clean", "minutes": 4 }
+  ]
+}
