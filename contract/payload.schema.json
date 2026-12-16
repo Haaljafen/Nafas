@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Haaljafen/Nafas/contract/payload.schema.json",
   "title": "Nafas device report (IoTDA property report)",
-  "description": "DRAFT v0.1 - to be agreed by the team (issue: payload contract). One 60-second summary sent by the device or the simulator to IoTDA topic $oc/devices/{device_id}/sys/properties/report.",
+  "description": "v1.0. One 60-second summary sent by the device or the simulator to IoTDA topic $oc/devices/{device_id}/sys/properties/report.",
   "type": "object",
   "required": ["services"],
   "properties": {
@@ -25,9 +25,9 @@
             "properties": {
               "pm25":      { "type": "number", "minimum": 0, "description": "PM2.5 in ug/m3, humidity-corrected, 60 s average (PMSA003)" },
               "pm10":      { "type": "number", "minimum": 0, "description": "PM10 in ug/m3, 60 s average (PMSA003)" },
-              "pm25_rise": { "type": "number", "description": "Change in PM2.5 over the 60 s window, ug/m3 per minute" },
+              "pm25_rise": { "type": "number", "description": "Slope of a straight line fitted through the 30 two-second PM2.5 samples of the 60 s window, ug/m3 per minute" },
               "voc":       { "type": "number", "minimum": 0, "maximum": 500, "description": "SGP41 VOC index (100 = normal)" },
-              "voc_rise":  { "type": "number", "description": "Change in VOC index over the 60 s window" },
+              "voc_rise":  { "type": "number", "description": "Slope of a straight line fitted through the 30 two-second VOC index samples of the 60 s window, index points per minute" },
               "nox":       { "type": "number", "minimum": 0, "maximum": 500, "description": "SGP41 NOx index (1 = normal)" },
               "co2":       { "type": "number", "minimum": 0, "description": "CO2 in ppm (SCD40)" },
               "rh":        { "type": "number", "minimum": 0, "maximum": 100, "description": "Relative humidity % (SCD40)" },

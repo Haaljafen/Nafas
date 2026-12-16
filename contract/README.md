@@ -4,7 +4,7 @@ The messages that connect the device, the cloud and the app. Whoever owns the ta
 
 | File | What it is | Status |
 |---|---|---|
-| `payload.schema.json` | The 60-second summary the device/simulator sends | Draft v0.1 — confirm in the "payload contract" issue |
+| `payload.schema.json` | The 60-second summary the device/simulator sends | v1.0 — see docs/decisions.md |
 | `device-model.json` | IoTDA product model (service `Air`, same properties) | To create in the "IoTDA product + device model" issue |
 
 ## MQTT
