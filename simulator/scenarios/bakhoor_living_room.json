@@ -1,0 +1,8 @@
+{
+  "description": "Bakhoor is lit in the living room, then the window is opened",
+  "phases": [
+    { "class": "clean", "minutes": 3 },
+    { "class": "smoke", "minutes": 5 },
+    { "class": "clean", "minutes": 6 }
+  ]
+}

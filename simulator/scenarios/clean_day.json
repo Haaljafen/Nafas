@@ -1,0 +1,6 @@
+{
+  "description": "A calm day",
+  "phases": [
+    { "class": "clean", "minutes": 15 }
+  ]
+}
