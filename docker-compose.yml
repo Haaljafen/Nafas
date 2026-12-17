@@ -50,5 +50,16 @@ services:
       redis:
         condition: service_started
 
+  local-bridge:               # stand-in for IoTDA's HTTP push: Mosquitto -> POST /ingest/iotda
+    build: ./infra/local-bridge
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      API_BASE_URL: http://api:8000
+    depends_on:
+      - mosquitto
+      - api
+    restart: unless-stopped
+
 volumes:
   mysql-data:
