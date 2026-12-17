@@ -74,11 +74,13 @@ def test_simulator_message_through_mosquitto_reaches_ingest_iotda():
     Capture.received.clear()
     server = HTTPServer(("127.0.0.1", 0), Capture)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    client = bridge.start("localhost", 1883, f"http://127.0.0.1:{server.server_port}")
+    client = bridge.start("localhost", 1883, f"http://127.0.0.1:{server.server_port}",
+                          client_id="pytest-bridge-" + uuid.uuid4().hex[:8])  # the compose bridge may be running too
     publisher = None
+    device = None
     try:
         time.sleep(1)  # let the subscription settle
-        device = "test-" + uuid.uuid4().hex[:8]
+        device = "pytest-bridge-" + uuid.uuid4().hex[:8]
         publisher = virtual_device.connect(device)
         virtual_device.run(virtual_device.Confirmed(publisher), device, [("smoke", 1)], interval=0, seed=1)
         for _ in range(50):
@@ -99,3 +101,20 @@ def test_simulator_message_through_mosquitto_reaches_ingest_iotda():
         client.disconnect()
         client.loop_stop()
         server.shutdown()
+        if device:
+            forget(device)
+
+
+def forget(device):
+    """If the compose bridge also saw the message, the real API registered this device: remove it again."""
+    try:
+        from sqlalchemy import text
+
+        from api.app.cache import device_key, get_redis
+        from api.app.db import get_engine
+
+        with get_engine().begin() as conn:
+            conn.execute(text("DELETE FROM devices WHERE id = :id"), {"id": device})
+        get_redis().delete(device_key(device))
+    except Exception:
+        pass  # no local database, nothing to clean

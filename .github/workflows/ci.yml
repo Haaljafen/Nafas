@@ -74,7 +74,7 @@ jobs:
         include:
           - image: nafas-api
             file: api/Dockerfile
-            context: .            # the repo root: the image includes ml/
+            context: .            # the repo root: the image includes ml/ and contract/
           - image: nafas-local-bridge
             file: infra/local-bridge/Dockerfile
             context: infra/local-bridge

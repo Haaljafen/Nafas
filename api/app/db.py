@@ -3,12 +3,13 @@ SQLAlchemy models. They mirror infra/schema.sql, which stays the source of truth
 and RDS run). api/tests/test_db_schema.py fails when the two drift apart.
 """
 from datetime import datetime, time
+from functools import lru_cache
 
 from sqlalchemy import (
     JSON, BigInteger, Boolean, DateTime, Enum, Float, ForeignKey, Index, String, Time, create_engine, func,
 )
 from sqlalchemy.dialects.mysql import SET
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 from api.app.settings import Settings, get_settings
 
@@ -176,3 +177,14 @@ def database_url(s: Settings) -> str:
 
 def get_engine():
     return create_engine(database_url(get_settings()), pool_pre_ping=True)
+
+
+@lru_cache
+def _session_factory():
+    return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def get_session():
+    """FastAPI dependency: one session per request."""
+    with _session_factory()() as session:
+        yield session

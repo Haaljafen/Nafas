@@ -5,7 +5,7 @@ Subscribes to Mosquitto, wraps every device report the way IoTDA does and POSTs 
 /ingest/iotda, so the API code is the same locally and on Huawei Cloud (contract/README.md).
 
 Settings come from the environment (.env.example): MQTT_HOST, MQTT_PORT, MQTT_TLS, MQTT_USERNAME,
-MQTT_PASSWORD, API_BASE_URL. Optional: IOTDA_PRODUCT_ID.
+MQTT_PASSWORD, API_BASE_URL. Optional: IOTDA_PRODUCT_ID, MQTT_CLIENT_ID.
 """
 import json
 import logging
@@ -54,11 +54,12 @@ def forward(wrapped: dict, api_base_url: str, timeout: float = 5.0) -> int:
         return error.code
 
 
-def start(host, port, api_base_url, product_id="local", username=None, password=None, tls=False):
+def start(host, port, api_base_url, product_id="local", username=None, password=None, tls=False,
+          client_id="nafas-local-bridge"):
     """Connects, subscribes and starts forwarding in a background thread. Returns the MQTT client."""
     import paho.mqtt.client as mqtt
 
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="nafas-local-bridge")
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id)  # two clients with one id kick each other off
     if username:
         client.username_pw_set(username, password)
     if tls:
@@ -101,6 +102,7 @@ def main():
         username=os.getenv("MQTT_USERNAME") or None,
         password=os.getenv("MQTT_PASSWORD") or None,
         tls=os.getenv("MQTT_TLS", "false").lower() == "true",
+        client_id=os.getenv("MQTT_CLIENT_ID") or "nafas-local-bridge",
     )
     try:
         while True:

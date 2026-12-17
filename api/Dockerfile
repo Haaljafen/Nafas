@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir -r api/requirements.txt
 
 COPY api api
 COPY ml ml
+COPY contract/payload.schema.json contract/payload.schema.json
 
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
