@@ -1,0 +1,4 @@
+label,pm25,pm10,pm25_rise,voc,voc_rise,nox,co2,rh,temp,event,simulated
+smell,8.1,11.9,-0.3,214.7,176.0,14.3,599.7,50.0,25.0,none,True
+smell,8.1,11.9,-0.1,314.2,47.9,25.9,598.3,50.0,25.0,none,True
+smell,8.1,11.8,-0.3,348.0,3.8,29.7,598.4,50.0,25.0,none,True
