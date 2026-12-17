@@ -61,3 +61,24 @@ def test_csv_is_labelled_marked_simulated_and_kept_in_data_dir(tmp_path, monkeyp
     rows = list(csv.DictReader(path.open()))
     assert [r["label"] for r in rows] == ["clean", "smoke", "smoke"]
     assert {r["simulated"] for r in rows} == {"True"} and {r["session"] for r in rows} == {"bakhoor_living_room-3"}
+
+
+def test_scenario_csvs_cover_all_classes_and_every_row_validates(tmp_path, monkeypatch):
+    """Done-when of #5: a labelled CSV for all 5 classes, all simulated, summaries match the contract."""
+    from pathlib import Path
+
+    from jsonschema import Draft202012Validator
+
+    schema = json.loads((Path(__file__).parents[2] / "contract" / "payload.schema.json").read_text())
+    validator = Draft202012Validator(schema)
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    rows = [
+        row
+        for name in NAMES
+        for row in csv.DictReader(vd.write_csv(name, vd.load_scenario(name), seed=0).open())
+    ]
+    assert {r["label"] for r in rows} == set(generator.CLASSES)
+    assert {r["simulated"] for r in rows} == {"True"}
+    for r in rows:
+        numbers = {k: float(r[k]) for k in ("pm25", "pm10", "pm25_rise", "voc", "voc_rise", "nox", "co2", "rh", "temp")}
+        validator.validate(generator.report({**numbers, "event": r["event"], "simulated": True}, "20261217T120000Z"))
