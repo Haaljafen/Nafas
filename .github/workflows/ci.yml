@@ -7,6 +7,31 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
+    # The same versions as docker-compose.yml, so the database and cache tests run here instead of being skipped.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_DATABASE: nafas
+          MYSQL_USER: nafas
+          MYSQL_PASSWORD: change-me
+          MYSQL_ROOT_PASSWORD: change-me-root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -pchange-me-root"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=3s --health-retries=10
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_PASSWORD: change-me
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,8 +61,37 @@ jobs:
               print(f"example {i}: valid")
           print(f"{len(examples)} example(s) valid")
           PY
+      - name: Load the database schema
+        run: mysql -h 127.0.0.1 -uroot -pchange-me-root nafas < infra/schema.sql
       - name: Tests
-        run: pytest -q || [ $? -eq 5 ]  # exit 5 = no tests collected yet
+        run: pytest -q  # fails when a test fails, and when no tests are collected
+
+  docker:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: nafas-api
+            file: api/Dockerfile
+            context: .            # the repo root: the image includes ml/
+          - image: nafas-local-bridge
+            file: infra/local-bridge/Dockerfile
+            context: infra/local-bridge
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.image }}
+        run: docker build -f ${{ matrix.file }} -t ${{ matrix.image }} ${{ matrix.context }}
+      - name: The API image starts and answers /health
+        if: matrix.image == 'nafas-api'
+        run: |
+          docker run -d --name api -p 8000:8000 nafas-api
+          for i in $(seq 1 20); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 1
+          done
+          docker logs api
+          exit 1
 
   app:
     runs-on: ubuntu-latest

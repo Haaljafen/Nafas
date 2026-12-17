@@ -32,6 +32,8 @@ def inspector():
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
     except Exception as error:  # no database here
+        if os.getenv("CI"):  # CI starts MySQL itself, so a missing database is a real failure there
+            pytest.fail(f"MySQL not reachable in CI ({type(error).__name__})")
         pytest.skip(f"MySQL not reachable ({type(error).__name__})")
     return inspect(engine)
 
