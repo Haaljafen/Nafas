@@ -1,0 +1,4 @@
+label,pm25,pm10,pm25_rise,voc,voc_rise,nox,co2,rh,temp,event,simulated
+clean,8.1,11.9,-0.3,99.7,1.1,1.0,599.7,50.0,25.0,none,True
+clean,8.1,11.9,-0.1,99.8,1.8,1.1,598.3,50.0,25.0,none,True
+clean,7.8,12.2,0.5,100.0,0.9,1.1,601.4,50.0,25.0,none,True

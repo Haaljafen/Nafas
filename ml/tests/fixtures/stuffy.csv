@@ -1,0 +1,4 @@
+label,pm25,pm10,pm25_rise,voc,voc_rise,nox,co2,rh,temp,event,simulated
+stuffy,7.8,12.2,0.5,100.0,0.9,1.1,1066.9,61.5,26.9,none,True
+stuffy,8.1,11.8,-0.3,100.5,0.6,1.0,1182.2,61.8,27.0,none,True
+stuffy,8.0,12.2,-0.1,100.8,0.1,1.0,1346.6,62.0,27.0,none,True
