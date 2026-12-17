@@ -63,20 +63,36 @@ def raw_readings(phases, seed=None, warmup=False):
             yield label, reading
 
 
-def _per_minute(values):
-    """Change per minute: the slope of a straight line fitted through the window."""
-    mid_i = (len(values) - 1) / 2
-    mid_v = sum(values) / len(values)
-    num = sum((i - mid_i) * (v - mid_v) for i, v in enumerate(values))
-    den = sum((i - mid_i) ** 2 for i in range(len(values)))
+def _per_minute(points):
+    """Change per minute: the slope of a straight line fitted through (sample number, value) points.
+
+    The sample number is the sample's place in the 60 s window, so leaving samples out does not
+    squeeze the time axis. Fewer than two points give no slope: 0.
+    """
+    if len(points) < 2:
+        return 0.0
+    mid_i = sum(i for i, _ in points) / len(points)
+    mid_v = sum(v for _, v in points) / len(points)
+    num = sum((i - mid_i) * (v - mid_v) for i, v in points)
+    den = sum((i - mid_i) ** 2 for i, _ in points)
     return num / den * (60 / SAMPLE_S)
 
 
 def summarize(window):
-    """The properties of one report, from a window of 2-second readings."""
-    out = {key: round(sum(r[key] for r in window) / len(window), 1) for key in CLEAN}
-    out["pm25_rise"] = round(_per_minute([r["pm25"] for r in window]), 1)
-    out["voc_rise"] = round(_per_minute([r["voc"] for r in window]), 1)
+    """The properties of one report, from a window of 2-second readings.
+
+    The SGP41 reads a VOC index of 0 while it warms up. Those samples are left out of `voc` and
+    `voc_rise`; if every sample is 0, both are reported as 0. The firmware must do the same.
+    """
+    voc = [(i, r["voc"]) for i, r in enumerate(window) if r["voc"] != 0]
+    out = {}
+    for key in CLEAN:
+        if key == "voc":
+            out[key] = round(sum(v for _, v in voc) / len(voc), 1) if voc else 0.0
+        else:
+            out[key] = round(sum(r[key] for r in window) / len(window), 1)
+    out["pm25_rise"] = round(_per_minute([(i, r["pm25"]) for i, r in enumerate(window)]), 1)
+    out["voc_rise"] = round(_per_minute(voc), 1) + 0.0  # + 0.0 turns -0.0 into 0.0
     out["event"] = "none"
     out["simulated"] = True
     return out

@@ -79,3 +79,41 @@ def test_same_seed_gives_same_data():
 def test_unknown_class_is_rejected():
     with pytest.raises(ValueError, match="fog"):
         minutes([("fog", 1)])
+
+
+# --- warm-up: samples where voc is 0 are left out of voc and voc_rise ---
+
+def sample(voc, pm25=8.0):
+    return {"pm25": pm25, "pm10": 12.0, "voc": voc, "nox": 1.0, "co2": 600.0, "rh": 50.0, "temp": 25.0}
+
+
+def test_summary_leaves_out_warming_up_samples():
+    window = [sample(0.0)] * 20 + [sample(100.0)] * 10
+    out = g.summarize(window)
+    assert out["voc"] == 100.0 and out["voc_rise"] == 0.0
+
+
+def test_summary_is_zero_when_every_voc_sample_is_zero():
+    out = g.summarize([sample(0.0)] * 30)
+    assert out["voc"] == 0.0 and out["voc_rise"] == 0.0
+    assert str(out["voc_rise"]) == "0.0"  # not -0.0
+
+
+def test_voc_rise_keeps_the_real_time_between_samples():
+    # index 100 -> 130 over the last 10 samples (20 s): 3 points per 2 s = 90 per minute, even though 20 are left out
+    window = [sample(0.0)] * 20 + [sample(100.0 + 3 * k) for k in range(10)]
+    assert g.summarize(window)["voc_rise"] == pytest.approx(90.0, abs=0.1)
+
+
+def test_one_valid_sample_has_no_slope():
+    assert g.summarize([sample(0.0)] * 29 + [sample(120.0)])["voc_rise"] == 0.0
+
+
+def test_particles_are_not_filtered_during_warmup():
+    window = [sample(0.0, pm25=10.0)] * 15 + [sample(100.0, pm25=30.0)] * 15
+    assert g.summarize(window)["pm25"] == 20.0
+
+
+def test_power_on_minute_shows_no_voc_rise():
+    first = minutes([("clean", 2)], warmup=True)[0]
+    assert abs(first["voc_rise"]) < 30 and 80 < first["voc"] < 120

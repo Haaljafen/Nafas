@@ -86,9 +86,11 @@ def test_co2_threshold_is_above_1000():
 
 
 def test_smoke_needs_a_fast_rise_of_fine_particles():
-    assert classify(pm25=60, pm10=70, pm25_rise=26)[0] == "smoke"
-    assert classify(pm25=60, pm10=70, pm25_rise=25)[0] == "clean"        # rise must be above 25
-    assert classify(pm25=60, pm10=200, pm25_rise=26)[0] == "dust"        # coarse: fine_ratio 0.3, so not smoke
+    # pm25 is kept at 35 or below here, so only the rise rule can answer (the level rule is tested below)
+    assert classify(pm25=30, pm10=35, pm25_rise=26)[0] == "smoke"
+    assert classify(pm25=30, pm10=35, pm25_rise=25)[0] == "clean"        # rise must be above 25
+    assert classify(pm25=30, pm10=100, pm25_rise=26)[0] == "clean"       # coarse: fine_ratio 0.3, so not smoke
+    assert classify(pm25=60, pm10=200, pm25_rise=26)[0] == "dust"        # coarse and high: dust, not smoke
 
 
 def test_smell_needs_flat_particles():
@@ -111,19 +113,26 @@ def test_clean_air_is_clean():
     assert classify() == ("clean", pytest.approx(0.7))
 
 
-# --- the open problem in docs/decisions.md (2026-12-16) ---
-# The starting thresholds get these wrong. They are marked xfail, strict, so the day the rules are
-# fixed these tests fail loudly and the marker has to go.
+# --- the two cases that were open in docs/decisions.md (2026-12-16), settled 2026-12-17 ---
 
-@pytest.mark.xfail(strict=True, reason="open: smoke that stays high after pm25_rise falls to ~0 reads as clean")
 def test_smoke_that_stays_high_is_still_smoke():
-    for label, s in load("known_misses"):
-        if label == "smoke":
-            assert rule_baseline(features(s))[0] == "smoke"
+    """The rise passes after a minute or two; the air is still smoke (the level rule catches it)."""
+    rows = load("smoke")
+    assert len(rows) >= 3 and all(f["pm25_rise"] < 25 for f in (features(s) for _, s in rows[1:]))
+    for _, s in rows:
+        assert rule_baseline(features(s))[0] == "smoke"
 
 
-@pytest.mark.xfail(strict=True, reason="open: the SGP41 warm-up ramp (VOC index 0 -> 100) reads as smell")
+def test_smoke_level_rule_needs_fine_particles_above_35():
+    assert classify(pm25=36, pm10=40)[0] == "smoke"
+    assert classify(pm25=35, pm10=40)[0] == "clean"                      # pm25 must be above 35
+    assert classify(pm25=60, pm10=100)[0] == "clean"                     # fine_ratio 0.6: neither dust nor smoke
+    assert classify(pm25=60, pm10=200)[0] == "dust"                      # coarse stays dust
+
+
 def test_warmup_is_not_a_smell():
-    for label, s in load("known_misses"):
-        if label == "clean":
-            assert rule_baseline(features(s))[0] == "clean"
+    """Power-on minute: the VOC index ramp is left out of the summary, so no false smell."""
+    rows = load("warmup")
+    assert rows
+    for label, s in rows:
+        assert rule_baseline(features(s))[0] == label == "clean"

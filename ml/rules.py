@@ -17,6 +17,8 @@ def rule_baseline(f: dict) -> tuple[str, float]:
         return "stuffy", MATCH_CONFIDENCE
     if f["pm25_rise"] > 25 and f["fine_ratio"] > 0.7:
         return "smoke", MATCH_CONFIDENCE
+    if f["pm25"] > 35 and f["fine_ratio"] > 0.7:  # smoke that stays high after the rise has passed
+        return "smoke", MATCH_CONFIDENCE
     if f["voc_rise"] > 100 and f["pm25_rise"] < 5:
         return "smell", MATCH_CONFIDENCE
     if f["nox"] > 20 and f["pm25_rise"] < 5:

@@ -1,5 +1,0 @@
-label,pm25,pm10,pm25_rise,voc,voc_rise,nox,co2,rh,temp,event,simulated
-smoke,105.9,121.0,5.5,177.0,4.8,3.9,601.4,50.0,25.0,none,True
-smoke,109.1,123.7,1.0,179.7,1.6,3.9,598.4,50.0,25.0,none,True
-smoke,109.9,125.1,0.0,180.7,0.2,4.0,599.1,50.0,25.0,none,True
-clean,8.0,12.0,0.7,23.5,108.2,0.2,600.3,50.1,25.0,none,True
