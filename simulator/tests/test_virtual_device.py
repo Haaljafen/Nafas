@@ -3,9 +3,9 @@ import json
 
 import pytest
 
-from simulator import virtual_device as vd
+from simulator import generator, virtual_device as vd
 
-NAMES = ["bakhoor_living_room", "clean_day", "dust_storm", "stuffy_classroom", "vape_cafe"]
+NAMES = ["bakhoor_living_room", "clean_day", "dust_storm", "perfume_bedroom", "stuffy_classroom", "vape_cafe"]
 
 
 class FakeClient:
@@ -25,6 +25,12 @@ def props(message):
 @pytest.mark.parametrize("name", NAMES)
 def test_every_planned_scenario_loads(name):
     assert vd.load_scenario(name)
+
+
+def test_scenarios_together_cover_all_classes():
+    """Training data comes from the scenario CSVs, so each class needs at least one."""
+    covered = {label for name in NAMES for label, _ in vd.load_scenario(name)}
+    assert covered == set(generator.CLASSES)
 
 
 def test_publishes_on_the_iotda_topic_with_qos_1():
