@@ -1,0 +1,8 @@
+{
+  "description": "Perfume is sprayed in a bedroom (the class is smell or gas), then the air clears",
+  "phases": [
+    { "class": "clean", "minutes": 3 },
+    { "class": "smell", "minutes": 5 },
+    { "class": "clean", "minutes": 6 }
+  ]
+}
