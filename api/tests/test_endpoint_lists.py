@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from api.app.main import app
 
 ROOT = Path(__file__).parents[2]
-NOT_BUILT_YET = {("GET", "/history/summary")}                       # #44
+NOT_BUILT_YET: set = set()                                          # endpoints in the README the API does not serve yet
 # In api/AGENTS.md but not an app endpoint in the README (system, ingest, web pages, the contact's own pages).
 NOT_IN_README = {
     ("GET", "/health"), ("POST", "/ingest/iotda"), ("POST", "/contacts/optin"), ("POST", "/contacts/optout"), ("GET", "/contacts/optin"),

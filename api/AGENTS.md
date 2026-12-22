@@ -23,6 +23,7 @@ api/
   app/auth.py        passwords (scrypt), bearer tokens, current_user
   app/accounts.py    the user, profile and settings as the API shows them
   app/history.py     local days, time spent in each decision, history list items
+  app/summary.py     GET /history/summary (statistics for History and the doctor report)
   app/ids.py         evt-12 style ids
   app/pages.py       small bilingual HTML pages (opt-in, live link)
   app/db.py, cache.py, settings.py

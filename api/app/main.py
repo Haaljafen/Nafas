@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 from api.app import escalation
 from api.app.db import session_factory
-from api.app.routes import auth, contacts, devices, events, ingest, live, me, sos
+from api.app.routes import auth, contacts, devices, events, history, ingest, live, me, sos
 from api.app.settings import get_settings
 
 # uvicorn only configures its own loggers; give ours (nafas.*) a handler so INFO lines such as the
@@ -41,6 +41,7 @@ app.include_router(ingest.router)
 app.include_router(auth.router)
 app.include_router(me.router)
 app.include_router(devices.router)
+app.include_router(history.router)
 app.include_router(contacts.router)
 app.include_router(events.router)
 app.include_router(sos.router)

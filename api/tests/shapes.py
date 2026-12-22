@@ -1,5 +1,6 @@
 """Compare a response with its example file in contract/api-examples (#15: "Tests compare each response's keys and types")."""
 import json
+import re
 from pathlib import Path
 
 EXAMPLES = Path(__file__).parents[2] / "contract" / "api-examples"
@@ -19,7 +20,10 @@ def kind(value):
 
 def same_shape(actual, expected, path="$", optional=(), nullable=()):
     """Same keys everywhere (except `optional` paths), same JSON types; null in the example means null or text.
-    A list is checked element by element against the example's first element. `nullable` paths may also be null."""
+    Paths ignore list positions (`$.events.answer`). A list is checked element by element against the example's first element. `nullable` paths may also be null."""
+    path = re.sub(r"\[\d+\]", "", path)
+    if actual is None and path in nullable:
+        return
     if isinstance(expected, dict):
         assert isinstance(actual, dict), f"{path}: expected an object, got {actual!r}"
         missing = set(expected) - set(actual) - {k for k in expected if f"{path}.{k}" in optional}
@@ -33,8 +37,6 @@ def same_shape(actual, expected, path="$", optional=(), nullable=()):
         if expected:
             for i, item in enumerate(actual):
                 same_shape(item, expected[0], f"{path}[{i}]", optional, nullable)
-    elif actual is None and path in nullable:
-        return
     elif expected is None:
         assert actual is None or isinstance(actual, (str, dict)), f"{path}: expected null or text, got {actual!r}"
     else:
