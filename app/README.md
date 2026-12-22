@@ -49,6 +49,32 @@ npm run check                 # both
 
 `EXPO_PUBLIC_*` values are built into the app. Never put secrets in them. Restart Metro after changing `.env`.
 
+## Run against the real API (`EXPO_PUBLIC_USE_MOCK=false`)
+
+Mock mode is the default and what the tests use. To use the real API from the simulator:
+
+```bash
+# 1. the API (from the repo root; MySQL and Redis from `docker compose up -d`)
+source .venv/bin/activate
+MYSQL_PORT=3307 JWT_SECRET=dev-secret ALERT_MODE=console API_BASE_URL=http://localhost:8001 \
+  python -m uvicorn api.app.main:app --port 8001      # MYSQL_PORT = MYSQL_HOST_PORT from .env
+# 2. a simulated device reporting (any scenario; the local bridge forwards it to /ingest/iotda)
+python -m simulator.virtual_device --device nafas-sim-01 --scenario bakhoor_living_room --fast
+# 3. the app
+cd app && printf 'EXPO_PUBLIC_USE_MOCK=false\nEXPO_PUBLIC_API_BASE_URL=http://localhost:8001\n' > .env
+npm run ios                                            # or `npm start` if the dev build is installed
+```
+
+Create an account in the app (Welcome → Create account), add the device ID `nafas-sim-01`, and Home shows the live state.
+The token from sign-in is kept in the saved session (`src/session.ts`) and sent on every call. From a real iPhone use your
+laptop's LAN IP in `EXPO_PUBLIC_API_BASE_URL`. Restart Metro after changing `.env`.
+
+Check the real client against a running API without the simulator (`npm test` skips this unless the variable is set):
+
+```bash
+NAFAS_LIVE_API=http://localhost:8001 npm test -- live-api    # leaves a user and device named live-* in that database
+```
+
 ## Layout
 
 ```
