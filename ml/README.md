@@ -8,14 +8,14 @@ source .venv/bin/activate
 pip install -r ml/requirements.txt -r simulator/requirements.txt    # first time only
 
 # 1. Data: 256 simulated sessions, one labelled CSV each. The folder must be new or empty.
-python -m simulator.dataset --out data/simulated-v2 --seed 0
+python -m simulator.dataset --out data/simulated-v3 --seed 0
 
 # 2. Model: writes model.joblib and metrics.json
-python ml/train.py --data data/simulated-v2 --out data/models/2026-12-23-synthetic-v2
+python ml/train.py --data data/simulated-v3 --out data/models/2026-12-23-synthetic-v3
 
 # 3. Optional: score a saved model on sessions it has not seen (another seed = new sessions)
 python -m simulator.dataset --out data/simulated-check --seed 1
-python ml/evaluate.py --data data/simulated-check --model data/models/2026-12-23-synthetic-v2/model.joblib
+python ml/evaluate.py --data data/simulated-check --model data/models/2026-12-23-synthetic-v3/model.joblib
 
 # Tests
 pytest ml simulator

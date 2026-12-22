@@ -102,11 +102,34 @@ def test_smell_needs_flat_particles():
 def test_dust_needs_high_coarse_particles():
     assert classify(pm25=36, pm10=100)[0] == "dust"
     assert classify(pm25=35, pm10=100)[0] == "clean"                     # pm25 must be above 35
-    assert classify(pm25=40, pm10=60)[0] == "clean"                      # fine_ratio 0.67: neither dust nor smoke
+    assert classify(pm25=59, pm10=100)[0] == "dust"                      # fine_ratio 0.59: just below smoke
 
 
-def test_stuffy_wins_when_several_rules_match():
-    assert classify(co2=1500, pm25=60, pm10=70, pm25_rise=40)[0] == "stuffy"
+# Signals that each match one class on their own; pm25_rise stays below 5 so the smell rules can match too.
+SIGNALS = {
+    "smoke": {"pm25": 60, "pm10": 70},
+    "dust": {"pm25": 60, "pm10": 200},
+    "smell": {"nox": 30, "voc_rise": 120},
+    "stuffy": {"co2": 1500},
+}
+
+
+@pytest.mark.parametrize("high, low", [("smoke", "smell"), ("smoke", "stuffy"), ("dust", "smell"),
+                                       ("dust", "stuffy"), ("smell", "stuffy")])
+def test_highest_risk_wins_when_several_are_present(high, low):
+    """smoke > dust > smell > stuffy > clean (docs/decisions.md, 2026-12-23)."""
+    assert classify(**SIGNALS[high])[0] == high and classify(**SIGNALS[low])[0] == low
+    assert classify(**SIGNALS[low], **SIGNALS[high])[0] == high
+
+
+def test_starting_smoke_wins_over_stuffy():
+    assert classify(co2=1500, pm25=30, pm10=35, pm25_rise=40)[0] == "smoke"
+
+
+@pytest.mark.parametrize("co2", [600, 1500])
+@pytest.mark.parametrize("pm10", [36, 45, 55, 60, 61, 70, 100, 300])
+def test_pm25_above_35_is_always_smoke_or_dust(pm10, co2):
+    assert classify(pm25=36, pm10=pm10, co2=co2)[0] == ("smoke" if 36 / pm10 >= 0.6 else "dust")
 
 
 def test_clean_air_is_clean():
@@ -126,7 +149,7 @@ def test_smoke_that_stays_high_is_still_smoke():
 def test_smoke_level_rule_needs_fine_particles_above_35():
     assert classify(pm25=36, pm10=40)[0] == "smoke"
     assert classify(pm25=35, pm10=40)[0] == "clean"                      # pm25 must be above 35
-    assert classify(pm25=60, pm10=100)[0] == "clean"                     # fine_ratio 0.6: neither dust nor smoke
+    assert classify(pm25=60, pm10=100)[0] == "smoke"                     # fine_ratio 0.6 is smoke
     assert classify(pm25=60, pm10=200)[0] == "dust"                      # coarse stays dust
 
 

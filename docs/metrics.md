@@ -16,11 +16,11 @@ Mark every row **Simulated** or **Real**. Never mix them in one number.
 |---|---|---|---|---|
 | clean | 99.8% | 99.6% | 99.7% | **Simulated** |
 | dust | 100.0% | 100.0% | 100.0% | **Simulated** |
-| smoke | 100.0% | 99.2% | 99.6% | **Simulated** |
-| smell | 96.7% | 98.3% | 97.5% | **Simulated** |
-| stuffy | 99.8% | 100.0% | 99.9% | **Simulated** |
+| smoke | 100.0% | 99.3% | 99.7% | **Simulated** |
+| smell | 97.3% | 98.6% | 97.9% | **Simulated** |
+| stuffy | 99.7% | 100.0% | 99.9% | **Simulated** |
 
-Model `2026-12-23-synthetic-v2`, trained locally (not yet on ModelArts) on 204 simulated sessions (6,164 one-minute
+Model `2026-12-23-synthetic-v3`, trained locally (not yet on ModelArts) on 204 simulated sessions (6,164 one-minute
 summaries) and scored on 52 held-out simulated sessions (1,571 summaries). To rebuild it: `ml/README.md`.
 
 **These scores show that the model learned our thresholds, not that it recognises real pollution.** Labels are the rule thresholds
@@ -31,31 +31,39 @@ sessions can show whether the thresholds are right.
 | | Rules | Model |
 |---|---|---|
 | Accuracy | 100.0% | 99.7% |
-| Lowest precision or recall of any class | 100.0% | 96.7% |
+| Lowest precision or recall of any class | 100.0% | 97.3% |
+| PM2.5 > 35 not called smoke or dust | 0 of 294 | 0 of 294 |
 | False `stuffy` at CO₂ ≤ 1000 ppm | 0 of 1,127 | 1 of 1,127 |
-| Accuracy over 10 other random splits | 99.8–100% | 99.5–99.9% |
+| Accuracy over 10 other random splits | 99.8–100% | 99.6–100% |
 
 The comparison favours the rules by construction: they define the labels, so only sensor noise near a threshold can make them miss.
 The model gives no gain over the rules on this data, so there is no reason yet to use it instead of them.
-Over the 10 other splits the model's lowest class score was 90.3%, and it made at most 4 false `stuffy` calls per split.
+Over the 10 other splits the model's lowest class score was 93.8%, and it made at most 4 false `stuffy` calls per split.
 
-The first model (`2026-12-23-synthetic`, labels from the scenario script, seeds differing only in noise) gets 67.7% on these held-out rows,
-with 333 false `stuffy` calls. Its earlier 93.4% was measured on an easier test with other labels, so the two results are not comparable.
+Earlier models on these same held-out rows: `2026-12-23-synthetic-v2` (before the rules changed) 95.4%, `2026-12-23-synthetic` (labels from the
+scenario script) 70.3%. Their own published scores used other labels, so they are not comparable with this table.
 
 ### Confusion matrix (**Simulated**; rows = true class, columns = predicted)
 | | clean | dust | smoke | smell | stuffy |
 |---|---|---|---|---|---|
-| clean | 824 | 0 | 0 | 2 | 1 |
-| dust | 0 | 110 | 0 | 0 | 0 |
-| smoke | 1 | 0 | 129 | 0 | 0 |
-| smell | 1 | 0 | 0 | 59 | 0 |
-| stuffy | 0 | 0 | 0 | 0 | 444 |
+| clean | 820 | 0 | 0 | 2 | 1 |
+| dust | 0 | 149 | 0 | 0 | 0 |
+| smoke | 1 | 0 | 146 | 0 | 0 |
+| smell | 1 | 0 | 0 | 71 | 0 |
+| stuffy | 0 | 0 | 0 | 0 | 380 |
 
 ### What varies between sessions
 Event strength 0.5–1.5×, event length, start time, background levels (PM, VOC, NOx, CO₂), humidity and temperature, plus 36 sessions with two
 overlapping events. Humidity changes `rh` only: it is not a model input, and the simulator does not model humidity errors in the particle sensor.
 
-### Found while checking (all 7,735 simulated minutes)
-- **`stuffy` hides particles.** In 274 minutes CO₂ was above 1000 ppm and PM2.5 above 35 at the same time. The first matching rule wins,
-  so all 274 are `stuffy`, even with smoke or dust in the air.
-- **High PM2.5 can be `clean`.** In 20 minutes PM2.5 was above 35 (up to 69) but `fine_ratio` was between 0.5 and 0.7, which is neither dust nor smoke.
+### What the rule change did (same 7,735 simulated minutes, labels before → after)
+Rules changed 2026-12-23: smoke > dust > smell > stuffy > clean, and PM2.5 above 35 is never `clean`. 340 minutes (4.4%) got another label:
+
+| Before | After | Minutes |
+|---|---|---|
+| stuffy | dust | 141 |
+| stuffy | smoke | 136 |
+| stuffy | smell | 43 |
+| clean | smoke | 20 |
+
+All 1,508 minutes with PM2.5 above 35 are now `smoke` or `dust`. Before, 294 of them were `stuffy` (274) or `clean` (20).
