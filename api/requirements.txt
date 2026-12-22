@@ -8,3 +8,4 @@ cryptography>=42
 redis>=5
 jsonschema>=4.20
 tzdata
+pyjwt>=2.8
