@@ -88,11 +88,12 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
         props = service["properties"]
         ts = parse_event_time(service.get("event_time"))
 
-        # An unknown device registers itself (no owner yet); a known one only updates last_seen_at.
+        # An unknown device registers itself (no owner yet); a known one updates last_seen_at and the simulated flag
+        # (a device added in the app before its first report starts as not simulated).
         session.execute(
             insert(Device)
             .values(id=device_id, simulated=props["simulated"], last_seen_at=ts)
-            .on_duplicate_key_update(last_seen_at=ts)
+            .on_duplicate_key_update(last_seen_at=ts, simulated=props["simulated"])
         )
         previous_co2 = session.scalar(
             select(Reading.co2).where(Reading.device_id == device_id, Reading.ts < ts).order_by(Reading.ts.desc()).limit(1)

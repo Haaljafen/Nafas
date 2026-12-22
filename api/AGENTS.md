@@ -20,7 +20,10 @@ api/
   app/decision.py    decision engine
   app/alerts.py      send_alert (console mode; never contacts 999)
   app/escalation.py  the 2-minute "I'm OK" countdown, SOS, live links, background worker
-  app/auth.py        bearer-token sign-in check (current_user)
+  app/auth.py        passwords (scrypt), bearer tokens, current_user
+  app/accounts.py    the user, profile and settings as the API shows them
+  app/history.py     local days, time spent in each decision, history list items
+  app/ids.py         evt-12 style ids
   app/pages.py       small bilingual HTML pages (opt-in, live link)
   app/db.py, cache.py, settings.py
   tests/

@@ -52,6 +52,18 @@ def level_co2(v: float) -> str:
     return "good" if v < 1000 else "moderate" if v <= 1500 else "high"
 
 
+def rising_flags(props: dict, previous_co2: float | None) -> dict:
+    return {
+        "pm25": props["pm25_rise"] > RISING_PM25_RISE,
+        "voc": props["voc_rise"] > RISING_VOC_RISE,
+        "co2": previous_co2 is not None and props["co2"] - previous_co2 > RISING_CO2_PPM,
+    }
+
+
+def levels_of(props: dict) -> dict:
+    return {"pm25": level_pm25(props["pm25"]), "voc": level_voc(props["voc"]), "co2": level_co2(props["co2"])}
+
+
 @dataclass(frozen=True)
 class Decision:
     decision: str            # Stay | Careful | Leave
@@ -84,11 +96,7 @@ def decide(props: dict, label: str, confidence: float, sensitive: bool = False, 
         risk = min(risk, 1)
     decision = DECISION_BY_RISK[risk]
 
-    rising = {
-        "pm25": props["pm25_rise"] > RISING_PM25_RISE,
-        "voc": props["voc_rise"] > RISING_VOC_RISE,
-        "co2": previous_co2 is not None and props["co2"] - previous_co2 > RISING_CO2_PPM,
-    }
+    rising = rising_flags(props, previous_co2)
 
     if label == "smoke":
         reason = "pm_rising" if rising["pm25"] else "pm_high"

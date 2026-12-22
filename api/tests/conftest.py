@@ -92,6 +92,8 @@ class World:
         service["event_time"] = (when or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
         if kind == "stay":
             service["properties"].update(pm25=6, pm10=9, pm25_rise=0, voc=70, voc_rise=0, nox=1, co2=610)
+        elif kind == "careful":  # a stuffy room
+            service["properties"].update(pm25=12, pm10=18, pm25_rise=0, voc=95, voc_rise=0, nox=1, co2=1240)
         push = {"resource": "device.property", "event": "report",
                 "notify_data": {"header": {"device_id": self.device_id, "product_id": "test"}, "body": body}}
         response = TestClient(app).post("/ingest/iotda", json=push)
@@ -125,3 +127,28 @@ def world(me, device_id):
         for event_id in s.scalars(select(Event.id).where(Event.device_id == device_id)):
             escalation.cancel(event_id)
     alerts.outbox.clear()
+
+
+@pytest.fixture
+def account(services, monkeypatch):
+    """Creates accounts through POST /auth/register; every account made here is removed afterwards."""
+    from sqlalchemy import text
+
+    from api.app.db import get_engine
+    from api.app.settings import get_settings
+
+    monkeypatch.setenv("JWT_SECRET", "test-secret-not-used-anywhere-else")
+    get_settings.cache_clear()
+    made = []
+
+    def register(email=None, password="correct horse battery"):
+        email = email or f"pytest-{uuid.uuid4().hex[:10]}@example.com"
+        made.append(email.lower())
+        return email, password
+
+    register.made = made
+    yield register
+    with get_engine().begin() as conn:
+        for email in made:
+            conn.execute(text("DELETE FROM users WHERE email = :e"), {"e": email})
+    get_settings.cache_clear()

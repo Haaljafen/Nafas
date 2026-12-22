@@ -3,6 +3,9 @@ Who is calling: a signed bearer token whose `sub` is the user id. /auth/register
 will issue these with make_token(); every route that touches a user's data depends on current_user().
 With no JWT_SECRET configured nothing is accepted.
 """
+import hashlib
+import hmac
+import os
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -14,6 +17,28 @@ from api.app.settings import get_settings
 
 ALGORITHM = "HS256"
 TOKEN_DAYS = 30
+
+
+SCRYPT = {"n": 2**14, "r": 8, "p": 1}
+
+
+def hash_password(password: str) -> str:
+    """scrypt with a random salt, stored as scrypt$n$r$p$salt$hash (all hex), at most 255 characters."""
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, dklen=32, **SCRYPT)
+    return f"scrypt${SCRYPT['n']}${SCRYPT['r']}${SCRYPT['p']}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored: str | None) -> bool:
+    """Always does the same work, also for an unknown user (stored=None), so timing does not reveal who has an account."""
+    try:
+        _, n, r, p, salt, digest = (stored or "").split("$")
+        expected = bytes.fromhex(digest)
+        actual = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=len(expected))
+        return hmac.compare_digest(actual, expected) and stored is not None
+    except ValueError:
+        hashlib.scrypt(password.encode(), salt=b"\0" * 16, dklen=32, **SCRYPT)
+        return False
 
 
 def make_token(user_id: int) -> str:

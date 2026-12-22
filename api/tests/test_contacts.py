@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from shapes import same_shape
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -216,13 +217,6 @@ def test_only_opted_in_contacts_are_returned_for_alerts(me):
 
 
 # --- the response shapes of the examples (#23 "Done when") ---
-
-def same_shape(actual, example):
-    """Same keys; where the example has a value its type matches; where it has null we accept null or text."""
-    assert set(actual) == set(example)
-    for key, value in example.items():
-        assert (actual[key] is None or isinstance(actual[key], str)) if value is None else type(actual[key]) is type(value), key
-
 
 def test_every_contact_response_has_the_shape_of_the_examples(me):
     _, headers = me
