@@ -337,28 +337,9 @@ def test_only_reports_up_to_five_minutes_old_start_a_countdown(world, minutes_ol
     assert (world.event_number(r) in escalation.pending()) is starts
 
 
-class IngestClient:
-    """Stands in for the MQTT client: what the local bridge does, a report in IoTDA's push format to /ingest/iotda."""
-
-    def __init__(self, device_id):
-        self.device_id, self.sent = device_id, []
-
-    def publish(self, topic, payload, qos=0):
-        push = {"resource": "device.property", "event": "report",
-                "notify_data": {"header": {"device_id": self.device_id, "product_id": "test"}, "body": json.loads(payload)}}
-        response = client.post("/ingest/iotda", json=push)
-        assert response.status_code == 200, response.text
-        self.sent.append(response.json())
-
-
 def run_fast(world, phases):
-    """python -m simulator.virtual_device --fast: one report per second (no real waiting here), each stamped a minute
-    after the one before on the device's clock, so every report after the first is dated in the future."""
-    from simulator import virtual_device as vd
-    waits, device = [], IngestClient(world.device_id)
-    vd.run(device, world.device_id, phases, interval=1, sleep=waits.append, seed=1)
-    assert set(waits) == {1}
-    return device.sent
+    """python -m simulator.virtual_device --fast, through /ingest/iotda."""
+    return world.simulate(phases)
 
 
 def test_fast_simulator_reports_still_start_the_countdown(world):

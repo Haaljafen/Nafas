@@ -36,6 +36,14 @@ describe.each(['en', 'ar'] as const)('Contacts (%s)', (lang) => {
     expect(screen.getByText(L.contacts.note)).toBeOnTheScreen();
   });
 
+  it('shows a contact who stopped alerts as such, with no Resend', async () => {
+    await renderIn(lang, <ContactsScreen />);
+    expect(await screen.findByLabelText(`Hassan, ${L.relation.teacher}, ${L.contacts.optedOut}`)).toBeOnTheScreen();
+    expect(screen.getByText(L.contacts.optedOutHint)).toBeOnTheScreen();
+    expect(screen.queryByLabelText(fill(L.contacts.resendA11y, { name: 'Hassan' }))).toBeNull(); // the API would answer 409
+    expect(screen.getAllByText(L.contacts.resendShort)).toHaveLength(1); // only Noor is waiting
+  });
+
   it('resends the SMS from the waiting contact’s own row, once', async () => {
     const spy = jest.spyOn(api, 'resendContactSms');
     await renderIn(lang, <ContactsScreen />);

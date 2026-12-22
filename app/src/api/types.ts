@@ -198,7 +198,9 @@ export interface EventDetail extends Assessment {
   simulated: boolean;
 }
 
-export type ContactStatus = 'confirmed' | 'pending';
+/** pending: no answer yet; confirmed: agreed; opted_out: stopped alerts (or said no thanks) from the link in their texts. */
+export const CONTACT_STATUSES = ['pending', 'confirmed', 'opted_out'] as const;
+export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
 /** Who the contact is to the user; relation_label is their own word when relation is "other". */
 export const RELATIONS = ['mum', 'dad', 'sibling', 'partner', 'friend', 'teacher', 'doctor', 'other'] as const;

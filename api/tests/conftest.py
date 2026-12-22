@@ -75,7 +75,7 @@ class World:
         self.user_id, self.headers, self.device_id = user_id, headers, device_id
         self.fatima_id, self.noor_id = fatima_id, noor_id
 
-    def report(self, kind="leave", when=None, device_name=None):
+    def report(self, kind="leave", when=None, event=None, raw=False):
         """One device report through POST /ingest/iotda, stamped now (or `when`)."""
         import copy
         import json
@@ -90,6 +90,8 @@ class World:
         body = copy.deepcopy(example)
         service = body["services"][0]
         service["event_time"] = (when or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+        if event:
+            service["properties"]["event"] = event
         if kind == "stay":
             service["properties"].update(pm25=6, pm10=9, pm25_rise=0, voc=70, voc_rise=0, nox=1, co2=610)
         elif kind == "careful":  # a stuffy room
@@ -99,6 +101,31 @@ class World:
         response = TestClient(app).post("/ingest/iotda", json=push)
         assert response.status_code == 200, response.text
         return response.json()
+
+    def simulate(self, phases, sos=False):
+        """python -m simulator.virtual_device --fast: one report per second (no real waiting here), each stamped a minute
+        after the one before on the device's clock. Returns the ingest answers."""
+        import json as _json
+
+        from fastapi.testclient import TestClient
+
+        from api.app.main import app
+        from simulator import virtual_device as vd
+
+        client, sent = TestClient(app), []
+
+        class Publisher:  # stands in for the MQTT client plus the local bridge
+            def publish(_, topic, payload, qos=0):
+                push = {"resource": "device.property", "event": "report",
+                        "notify_data": {"header": {"device_id": self.device_id, "product_id": "test"}, "body": _json.loads(payload)}}
+                response = client.post("/ingest/iotda", json=push)
+                assert response.status_code == 200, response.text
+                sent.append(response.json())
+
+        waits = []
+        vd.run(Publisher(), self.device_id, phases, interval=1, sleep=waits.append, seed=1, sos=sos)
+        assert set(waits) <= {1}
+        return sent
 
     def event_number(self, response):
         return int(response["event_id"].split("-")[1])

@@ -231,6 +231,9 @@ def test_every_contact_response_has_the_shape_of_the_examples(me):
     assert created["id"].startswith("ct-") and created["id"][3:].isdigit()
     client.post("/contacts/optin", json={"token": token_of(created["id"])})
     same_shape(client.get("/contacts", headers=headers).json()["contacts"][0], listed[0])
+    client.post("/contacts/optout", json={"token": token_of(created["id"])})
+    assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "opted_out"
+    assert {c["status"] for c in listed} == {"confirmed", "pending", "opted_out"}                  # the example shows all three
 
 
 # --- opt-out ---
@@ -246,7 +249,7 @@ def test_a_confirmed_contact_can_stop_alerts(me):
     user_id, headers = me
     contact, token = optin_for(headers)
     assert client.post("/contacts/optout", json={"token": token}).json() == {"status": "stopped"}
-    assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "pending"
+    assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "opted_out"
     with Session(get_engine()) as s:
         row = s.get(Contact, int(contact["id"].split("-")[1]))
         assert row.opted_in is False and row.opted_out_at is not None

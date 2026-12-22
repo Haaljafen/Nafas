@@ -10,6 +10,7 @@ import asyncio
 import logging
 import secrets
 import time
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -17,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from api.app import alerts, cache, texts
 from api.app.db import Alert, Contact, Device, Event, LiveLink
-from api.app.routes.contacts import opted_in_contacts
+from api.app.routes.contacts import opted_in_contacts, optin_link
 from api.app.settings import get_settings
 from api.app.times import utcnow
 
@@ -73,17 +74,25 @@ def new_link(session: Session, device_id: str, event_id: int | None, kind: str) 
     return link
 
 
-def notify(session: Session, contacts: list[Contact], link: LiveLink, level: str, message: str, event_id: int | None) -> list[Contact]:
-    """Sends `message` to each contact (text, and email when they have one), one alerts row per message.
+def stop_link(contact: Contact) -> str | None:
+    """The contact's own link: its page has the Stop alerts button. Put at the end of every alert text."""
+    return optin_link(contact.optin_token) if contact.optin_token else None
+
+
+def notify(session: Session, contacts: list[Contact], link: LiveLink, level: str, message: str | Callable[[Contact], str],
+           event_id: int | None) -> list[Contact]:
+    """Sends the message to each contact (text, and email when they have one), one alerts row per message.
+    `message` may be a function of the contact, so each text carries that contact's own stop link.
     Returns the contacts who got at least one. A failure for one contact does not stop the others."""
     reached = []
     for contact in contacts:
+        text = message(contact) if callable(message) else message
         got = False
         for channel, to in (("sms", contact.phone), ("email", contact.email)):
             if not to:
                 continue
             try:
-                result = alerts.send_alert(channel, to, message)
+                result = alerts.send_alert(channel, to, text)
                 status, used = "sent", result.channel
             except (alerts.AlertError, alerts.EmergencyNumberError):
                 # Not delivered (or a number Nafas refuses to message, such as 999): recorded, and the others still go out.
@@ -115,7 +124,11 @@ def escalate(session: Session, event_id: int) -> str:
     link = new_link(session, device.id, event.id, "escalation")
     # The air may be fine again by now. Nobody has said they are OK, so the contacts are still told, more gently.
     cleared = event.decision != "Leave" or event.ended_at is not None
-    message = texts.escalation_text(device.name, event.reason_code, live_url(link.token), event.simulated, cleared=cleared)
+    url = live_url(link.token)
+
+    def message(contact: Contact) -> str:
+        return texts.escalation_text(device.name, event.reason_code, url, event.simulated, cleared=cleared, stop_link=stop_link(contact))
+
     reached = notify(session, contacts, link, LEVEL_CONTACTS, message, event.id)
     event.contacts_notified = bool(reached)
     session.commit()
@@ -178,3 +191,41 @@ async def worker(session_factory) -> None:
         except Exception:
             log.exception("escalation worker pass failed")
         await asyncio.sleep(POLL_SECONDS)
+
+
+# --- SOS ---
+
+class SosError(Exception):
+    """An SOS that could not go out. `reason` is a short code for the log and the ingest answer."""
+
+    def __init__(self, reason: str, message: str):
+        super().__init__(message)
+        self.reason, self.message = reason, message
+
+
+def send_sos(session: Session, device: Device, now: datetime | None = None) -> tuple[LiveLink, list[Contact]]:
+    """The one SOS path: `POST /sos` (the app's button) and a device report with event "sos" (the device's own
+    button) both come here. Tells every opted-in contact of the device's owner at once, with a new live link.
+    Raises SosError when nobody can be told (no owner, no opted-in contacts, every delivery failed)."""
+    if device.user_id is None:
+        raise SosError("no-owner", "this device is not linked to an account, so there is nobody to tell")
+    contacts = opted_in_contacts(session, device.user_id)
+    if not contacts:
+        raise SosError("no-contacts", "no confirmed contacts to send the SOS to")
+    link = new_link(session, device.id, None, "sos")
+    url = live_url(link.token)
+    reached = notify(session, contacts, link, "sos",
+                     lambda c: texts.sos_text(device.name, url, bool(device.simulated), stop_link=stop_link(c)), None)
+    session.commit()
+    if not reached:
+        raise SosError("delivery-failed", "the SOS could not be sent; try again, or call 999")
+    return link, reached
+
+
+SOS_DEDUPE = timedelta(minutes=2)  # a device that repeats its SOS report (QoS 1 retry, button held) is one SOS
+
+
+def recent_sos(session: Session, device_id: str, now: datetime | None = None) -> bool:
+    now = now or utcnow()
+    return session.scalar(select(LiveLink.id).where(
+        LiveLink.device_id == device_id, LiveLink.kind == "sos", LiveLink.created_at > now - SOS_DEDUPE).limit(1)) is not None

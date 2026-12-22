@@ -452,6 +452,8 @@
     "note": "Contacts are only alerted after they confirm by SMS.",
     "confirmed": "Confirmed",
     "waiting": "Waiting for confirmation",
+    "optedOut": "Stopped alerts",
+    "optedOutHint": "They turned alerts off. Only they can turn them back on.",
     "resent": "SMS sent again to {{name}}.",
     "resendFailed": "Couldn’t resend the SMS. Please try again.",
     "addTitle": "Add a contact",

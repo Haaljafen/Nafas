@@ -5,6 +5,7 @@ import * as api from '@/api';
 import { apiConfig } from '@/api/config';
 import {
   ADVICE_CODES,
+  CONTACT_STATUSES,
   DECISIONS,
   LEVELED_READINGS,
   LIKELY_SOURCES,
@@ -138,7 +139,7 @@ describe('mock mode (EXPO_PUBLIC_USE_MOCK=true)', () => {
     api.resetMockContacts();
     const saved = await api.addContact({ name: 'Mariam', relation: 'other', relation_label: 'Aunt', phone: '+97333000004', email: null });
     expect(saved).toMatchObject({ name: 'Mariam', phone: '+97333000004', email: null, relation: 'other', relation_label: 'Aunt', status: 'pending' });
-    expect((await api.getContacts()).contacts.map((c) => c.name)).toEqual(['Fatima', 'Ali', 'Noor', 'Mariam']);
+    expect((await api.getContacts()).contacts.map((c) => c.name)).toEqual(['Fatima', 'Ali', 'Noor', 'Hassan', 'Mariam']);
     api.resetMockContacts();
   });
 
@@ -263,10 +264,10 @@ describe('contract examples use the agreed values', () => {
     history.events.forEach((e: { simulated: boolean }) => expect(e.simulated).toBe(true));
   });
 
-  it('contact status is confirmed or pending', () => {
-    readExample('contacts.json').contacts.forEach((c: { status: string }) =>
-      expect(['confirmed', 'pending']).toContain(c.status),
-    );
+  it('contact status is pending, confirmed or opted_out, and the example shows all three', () => {
+    const statuses = readExample('contacts.json').contacts.map((c: { status: string }) => c.status);
+    statuses.forEach((status: string) => expect(CONTACT_STATUSES).toContain(status));
+    expect([...new Set(statuses)].sort()).toEqual([...CONTACT_STATUSES].sort());
   });
 
   it.each([

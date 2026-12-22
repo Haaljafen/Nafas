@@ -94,8 +94,9 @@ export default function ContactsScreen() {
 function ContactRow({ contact, index, first }: { contact: Contact; index: number; first: boolean }) {
   const { t } = useTranslation();
   const confirmed = contact.status === 'confirmed';
-  const tone = confirmed ? decisionColors.Stay : decisionColors.Careful;
-  const status = confirmed ? t('contacts.confirmed') : t('contacts.waiting');
+  const optedOut = contact.status === 'opted_out';
+  const tone = confirmed ? decisionColors.Stay : optedOut ? { tint: colors.segment, text: colors.ink2 } : decisionColors.Careful;
+  const status = confirmed ? t('contacts.confirmed') : optedOut ? t('contacts.optedOut') : t('contacts.waiting');
   const relation = relationText(t, contact);
   const [resend, setResend] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle');
 
@@ -123,11 +124,16 @@ function ContactRow({ contact, index, first }: { contact: Contact; index: number
             ) : null}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: 26, paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: tone.tint }}>
-            <Icon name={confirmed ? 'check' : 'clock'} size={14} strokeWidth={confirmed ? 2.8 : 2.4} color={tone.text} />
+            <Icon name={confirmed ? 'check' : optedOut ? 'close' : 'clock'} size={14} strokeWidth={confirmed ? 2.8 : 2.4} color={tone.text} />
             <Text variant="caption" weight="bold" color={tone.text} style={{ fontSize: 12.5 }}>
               {status}
             </Text>
           </View>
+          {optedOut ? (
+            <Text variant="caption" weight="regular" color={colors.ink2}>
+              {t('contacts.optedOutHint')}
+            </Text>
+          ) : null}
           {resend === 'sent' || resend === 'failed' ? (
             <Text variant="caption" weight="regular" color={resend === 'failed' ? decisionColors.Leave.text : colors.ink2} accessibilityLiveRegion="polite">
               {resend === 'sent' ? t('contacts.resent', { name: contact.name }) : t('contacts.resendFailed')}
@@ -135,7 +141,7 @@ function ContactRow({ contact, index, first }: { contact: Contact; index: number
           ) : null}
         </View>
       </View>
-      {confirmed ? null : (
+      {confirmed || optedOut ? null : (
         <Pressable
           onPress={send}
           disabled={resend === 'busy' || resend === 'sent'}

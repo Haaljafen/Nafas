@@ -45,11 +45,16 @@ def parse_id(value: str) -> int:
     return int(match.group(1))
 
 
+def status_of(c: Contact) -> str:
+    """confirmed: agreed. opted_out: stopped alerts or said no thanks. pending: no answer yet."""
+    return "confirmed" if c.opted_in else "opted_out" if c.opted_out_at is not None else "pending"
+
+
 def contact_json(c: Contact) -> dict:
     """contact.json / one entry of contacts.json."""
     return {
         "id": public_id(c.id), "name": c.name, "relation": c.relation, "relation_label": c.relation_label,
-        "phone": c.phone, "email": c.email, "status": "confirmed" if c.opted_in else "pending",
+        "phone": c.phone, "email": c.email, "status": status_of(c),
     }
 
 

@@ -22,6 +22,7 @@ from api.app import cache, escalation
 from api.app.db import Device, Profile, Reading, get_session
 from api.app.decision import decide, device_state
 from api.app.events import update_event
+from api.app.routes.contacts import public_id as contact_id
 from api.app.times import utcnow
 from ml.features import features
 from ml.rules import rule_baseline
@@ -62,6 +63,25 @@ def parse_event_time(value: str | None) -> datetime:
         return datetime.strptime(value, "%Y%m%dT%H%M%SZ")
     except ValueError:
         raise HTTPException(422, detail=[f"event_time {value!r} is not yyyyMMddTHHmmssZ"])
+
+
+def device_sos(session: Session, device_id: str, ts: datetime) -> dict:
+    """Tells the owner's opted-in contacts about an SOS report. Returns what happened, for the response and the log."""
+    if (utcnow() - ts).total_seconds() > escalation.MAX_REPORT_AGE_SECONDS:
+        log.warning("device %s: ignored an SOS in an old report (%s)", device_id, ts)
+        return {"sent": False, "reason": "old-report"}
+    try:
+        if escalation.recent_sos(session, device_id):
+            return {"sent": False, "reason": "duplicate"}
+        link, reached = escalation.send_sos(session, session.get(Device, device_id))
+        return {"sent": True, "id": f"sos-{link.id}", "contact_ids": [contact_id(c.id) for c in reached]}
+    except escalation.SosError as error:
+        log.warning("device %s: SOS not sent (%s)", device_id, error.reason)
+        return {"sent": False, "reason": error.reason}
+    except Exception:
+        session.rollback()
+        log.exception("device %s: the SOS failed", device_id)
+        return {"sent": False, "reason": "error"}
 
 
 @router.post("/ingest/iotda")
@@ -123,6 +143,13 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
             # The worker's recovery pass at the next start picks the event up again.
             log.exception("device %s: could not start the countdown for event %s", device_id, event_id)
 
+    # An SOS pressed on the device: the same path as the app's POST /sos. It never makes ingest fail, because the
+    # reading is already stored and IoTDA would retry (and store it twice).
+    sos = None
+    for _, ts, props, _, _ in stored:
+        if props.get("event") == "sos":
+            sos = device_sos(session, device_id, ts)
+
     # The reading is safe in MySQL. A Redis failure must not make IoTDA retry and store it twice;
     # the next summary (at most 60 s later) refreshes the live state.
     cached = True
@@ -140,7 +167,10 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
     log.log(logging.WARNING if took_ms > BUDGET_MS else logging.INFO,
             "ingest device=%s readings=%d took_ms=%.1f", device_id, len(stored), took_ms)
     last = stored[-1][4]
-    return {
+    answer = {
         "status": "ok", "device_id": device_id, "readings": len(stored), "decision": last["decision"],
         "event_id": last["event_id"], "cached": cached, "took_ms": round(took_ms, 1),
     }
+    if sos is not None:
+        answer["sos"] = sos
+    return answer

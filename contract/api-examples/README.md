@@ -50,7 +50,7 @@ Conventions:
   `events` newest first, at most 100: every event for `day`, Careful + Leave for `week` / `month` / `quarter`, Leave only for `year` / `all`.
 - For `POST` / `PUT`, the app's mock returns the example with the request's fields on top, as the API would echo them back.
 - History mock: `history.json` is moved to the requested `date`, so every day in the app has data. Event mock: `event.json` for its own id; other history events get the readings of the device-state example with the same decision.
-- Contacts have `status: "pending"` until they confirm by SMS; only `confirmed` contacts get alerts. A new contact starts `pending`; `phone` is E.164 (the app asks for the country code).
+- Contact `status`: `pending` until they confirm by SMS, `confirmed` after they agree, `opted_out` after they stopped alerts or said no thanks from the link in their texts. Only `confirmed` contacts get alerts. A new contact starts `pending`; `phone` is E.164 (the app asks for the country code). For an `opted_out` contact the app shows "Stopped alerts" and no Resend: `POST /contacts/{id}/resend` answers 409, and only the contact can turn alerts back on.
 - Contact `relation` is `mum` | `dad` | `sibling` | `partner` | `friend` | `teacher` | `doctor` | `other` | `null`; `relation_label` is the user's own word for `other` (else `null`). The app shows `relation_label` when set, otherwise the translated relation.
 - Anything from the simulator has `simulated: true`. Phone numbers and emails here are fake.
 
