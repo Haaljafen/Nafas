@@ -1,0 +1,138 @@
+"""
+Evaluation: hold out whole sessions, then precision / recall / F1 per class and a confusion matrix.
+
+Rows of one session are minutes of the same recording, so a random row split would put near-copies
+of the training rows in the test set. A session is always entirely in one side.
+
+Score a saved model on labelled CSVs it has not seen:
+
+  python ml/evaluate.py --data <folder or csv> --model <dir>/model.joblib
+"""
+import argparse
+import json
+import random
+import sys
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `python ml/evaluate.py` finds the ml package
+
+from ml.features import FEATURE_NAMES, features  # noqa: E402
+from ml.rules import CLASSES, rule_baseline  # noqa: E402
+
+COLUMNS = {"session", "label", "simulated", "pm25", "pm10", "pm25_rise", "voc_rise", "nox", "co2"}
+
+
+def load_data(path):
+    """All labelled rows under `path`: one CSV, or every CSV in a folder and its subfolders."""
+    if str(path).startswith("obs://"):
+        raise ValueError("obs:// is not read directly: ModelArts maps OBS to a local folder, pass that folder")
+    path = Path(path)
+    files = sorted(path.rglob("*.csv")) if path.is_dir() else [path]
+    if not files:
+        raise ValueError(f"no CSV files in {path}")
+    frames = []
+    for file in files:
+        frame = pd.read_csv(file)
+        missing = COLUMNS - set(frame.columns)
+        if missing:
+            raise ValueError(f"{file}: missing columns {', '.join(sorted(missing))}")
+        frames.append(frame)
+    data = pd.concat(frames, ignore_index=True)
+    if data[sorted(COLUMNS)].isna().any().any():
+        raise ValueError("empty values in the data")
+    unknown = set(data["label"]) - set(CLASSES)
+    if unknown:
+        raise ValueError(f"unknown labels: {', '.join(sorted(map(str, unknown)))}")
+    if data["simulated"].dtype != bool:
+        raise ValueError("the simulated column must be True or False on every row")
+    return data
+
+
+def feature_rows(data):
+    """Model input, columns in FEATURE_NAMES order, through the same features() the API uses."""
+    rows = (features(summary) for summary in data.to_dict("records"))
+    return [[f[name] for name in FEATURE_NAMES] for f in rows]
+
+
+def source(data):
+    """synthetic | real | mixed"""
+    if data["simulated"].all():
+        return "synthetic"
+    return "mixed" if data["simulated"].any() else "real"
+
+
+def split_sessions(data, test_share=0.2, seed=0):
+    """Returns (train, test) with whole sessions on each side.
+
+    Sessions are grouped by their event (the most common label that is not clean, or clean), and
+    `test_share` of each group is held out, at least one session.
+    """
+    groups = {}
+    for session, labels in data.groupby("session")["label"]:
+        events = labels[labels != "clean"]
+        kind = "clean" if events.empty else events.mode()[0]
+        groups.setdefault(kind, []).append(session)
+
+    rng = random.Random(seed)
+    held_out = set()
+    for kind in CLASSES:
+        sessions = sorted(groups.get(kind, []))
+        if len(sessions) < 2:
+            raise ValueError(f"{kind}: {len(sessions)} session(s), at least 2 are needed to hold one out")
+        count = min(max(1, round(len(sessions) * test_share)), len(sessions) - 1)
+        held_out.update(rng.sample(sessions, count))
+    is_test = data["session"].isin(held_out)
+    return data[~is_test], data[is_test]
+
+
+def score(truth, predicted):
+    """Accuracy, per-class precision / recall / F1 / rows, and the confusion matrix (rows = truth)."""
+    labels = list(CLASSES)
+    precision, recall, f1, support = precision_recall_fscore_support(
+        truth, predicted, labels=labels, zero_division=0)
+    return {
+        "accuracy": round(float(accuracy_score(truth, predicted)), 4),
+        "per_class": {
+            label: {"precision": round(float(precision[i]), 4), "recall": round(float(recall[i]), 4),
+                    "f1": round(float(f1[i]), 4), "rows": int(support[i])}
+            for i, label in enumerate(labels)
+        },
+        "confusion_matrix": {
+            "labels": labels,
+            "rows_are": "true class",
+            "matrix": confusion_matrix(truth, predicted, labels=labels).tolist(),
+        },
+    }
+
+
+def evaluate(model, data):
+    """The model's scores on `data`, with the rule baseline on the same rows to compare with."""
+    truth = list(data["label"])
+    rules = [rule_baseline(features(summary))[0] for summary in data.to_dict("records")]
+    return {
+        "evaluated_on": source(data),
+        "sessions": sorted(data["session"].unique().tolist()),
+        "rows": len(data),
+        **score(truth, list(model.predict(feature_rows(data)))),
+        "rule_baseline": score(truth, rules),
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Score a trained model on labelled sessions it has not seen")
+    parser.add_argument("--data", required=True, help="CSV file or folder of CSVs")
+    parser.add_argument("--model", required=True, help="path to model.joblib")
+    args = parser.parse_args(argv)
+    try:
+        data = load_data(args.data)
+    except (ValueError, OSError) as error:
+        parser.error(str(error))
+    print(json.dumps(evaluate(joblib.load(args.model), data), indent=2))
+
+
+if __name__ == "__main__":
+    main()
