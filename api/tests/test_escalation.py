@@ -32,6 +32,10 @@ def event_row(event_number):
         return s.get(Event, event_number)
 
 
+def ok(world, event_id, headers=None):
+    return client.post(f"/events/{event_id}/ok", headers=world.headers if headers is None else headers)
+
+
 def alert_rows(device_id):
     with Session(get_engine()) as s:
         return s.scalars(select(Alert).where(Alert.device_id == device_id).order_by(Alert.id)).all()
@@ -166,18 +170,41 @@ def test_a_device_with_no_owner_tells_nobody(world):
     assert mine(process(), number) == ["no-owner"] and not alerts.outbox
 
 
-def test_if_the_air_is_fine_again_before_the_deadline_nobody_is_told(world):
+def test_if_the_air_has_cleared_by_the_deadline_the_contact_is_still_told_more_gently(world):
     number = world.event_number(world.report("leave"))
     assert world.report("stay")["decision"] == "Stay"
-    assert mine(process(), number) == ["air-recovered"]
-    assert not alerts.outbox
+    assert mine(process(), number) == ["notified-cleared"]
+    (sent,) = alerts.outbox
+    assert sent.to == world.FATIMA
+    assert "The air has since cleared, but they haven't confirmed they're OK." in sent.message
+    assert "صفا الهواء منذ ذلك الحين" in sent.message
+    assert "is unsafe" not in sent.message and "have not answered" not in sent.message
+    assert "/live/" in sent.message and "[Simulated]" in sent.message
+    assert event_row(number).contacts_notified is True
+
+
+def test_a_cleared_alert_still_goes_only_to_opted_in_contacts_and_once(world):
+    number = world.event_number(world.report("leave"))
+    world.report("stay")
+    process()
+    assert [m.to for m in alerts.outbox] == [world.FATIMA]
+    assert mine(process(after=600), number) == [] and len(alerts.outbox) == 1
+
+
+def test_the_normal_wording_is_used_while_the_air_is_still_bad(world):
+    world.report("leave")
+    process()
+    assert "is unsafe" in alerts.outbox[0].message and "since cleared" not in alerts.outbox[0].message
+
+
+def test_im_ok_before_the_air_clears_still_means_nobody_is_told(world):
+    r = world.report("leave")
+    ok(world, r["event_id"])
+    world.report("stay")
+    assert mine(process(), world.event_number(r)) == [] and not alerts.outbox
 
 
 # --- "I'm OK" ---
-
-def ok(world, event_id, headers=None):
-    return client.post(f"/events/{event_id}/ok", headers=world.headers if headers is None else headers)
-
 
 def test_im_ok_sends_nothing_to_anyone(world):
     r = world.report("leave")

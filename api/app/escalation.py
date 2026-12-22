@@ -2,8 +2,8 @@
 The 2-minute "I'm OK" countdown, the SOS, and the live link behind both (#21, #24).
 
 A new Leave event starts a 2-minute countdown on the server: Redis sorted set `escalate`, member = event id,
-score = the deadline. "I'm OK" removes it. If it runs out and the event is still a Leave nobody answered,
-every opted-in contact is told once, with a live link. SOS tells them at once. Pending contacts are never
+score = the deadline. "I'm OK" removes it. If it runs out and nobody answered, every opted-in contact is told
+once, with a live link (softer wording if the air has cleared since). SOS tells them at once. Pending contacts are never
 alerted, and nothing here ever contacts 999 (send_alert refuses it).
 """
 import asyncio
@@ -106,8 +106,6 @@ def escalate(session: Session, event_id: int) -> str:
         return "acknowledged"
     if event.contacts_notified:
         return "already-notified"
-    if event.decision != "Leave" or event.ended_at is not None:
-        return "air-recovered"  # the decision moved on before the deadline: nobody is told about a Leave that is over
     device = session.get(Device, event.device_id)
     if device is None or device.user_id is None:
         return "no-owner"
@@ -115,12 +113,16 @@ def escalate(session: Session, event_id: int) -> str:
     if not contacts:
         return "no-contacts"
     link = new_link(session, device.id, event.id, "escalation")
-    message = texts.escalation_text(device.name, event.reason_code, live_url(link.token), event.simulated)
+    # The air may be fine again by now. Nobody has said they are OK, so the contacts are still told, more gently.
+    cleared = event.decision != "Leave" or event.ended_at is not None
+    message = texts.escalation_text(device.name, event.reason_code, live_url(link.token), event.simulated, cleared=cleared)
     reached = notify(session, contacts, link, LEVEL_CONTACTS, message, event.id)
     event.contacts_notified = bool(reached)
     session.commit()
     log.info("event %s: no \"I'm OK\" in %ss; told %d of %d opted-in contacts", event.id, GRACE_SECONDS, len(reached), len(contacts))
-    return "notified" if reached else "delivery-failed"
+    if not reached:
+        return "delivery-failed"
+    return "notified-cleared" if cleared else "notified"
 
 
 def process_due(session: Session, now: float | None = None) -> list[tuple[int, str]]:

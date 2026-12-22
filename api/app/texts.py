@@ -23,9 +23,19 @@ def reason_ar(code: str | None) -> str:
     return REASON_AR.get(code or "", "")
 
 
-def escalation_text(device_name: str, reason_code: str | None, link: str, simulated: bool) -> str:
-    """No "I'm OK" within 2 minutes of a Leave: sent to opted-in contacts."""
+def escalation_text(device_name: str, reason_code: str | None, link: str, simulated: bool, cleared: bool = False) -> str:
+    """No "I'm OK" within 2 minutes of a Leave: sent to opted-in contacts.
+    `cleared`: the air is already back to normal, so the wording is softer, but they are still told."""
     tag_en, tag_ar = (f"[{SIMULATED_EN}] ", f"[{SIMULATED_AR}] ") if simulated else ("", "")
+    if cleared:
+        return (
+            f"{tag_en}Nafas alert: the air near {device_name} was unsafe. {reason_en(reason_code)} The air has since "
+            f"cleared, but they haven't confirmed they're OK. Live status: {link} Nafas does not call emergency "
+            "services; if you think they need help, call 999 yourself.\n"
+            f"{tag_ar}تنبيه نَفَس: كان الهواء قرب {device_name} غير آمن. {reason_ar(reason_code)} صفا الهواء منذ ذلك "
+            f"الحين، لكنه لم يؤكد أنه بخير. الحالة المباشرة: {link} نَفَس لا يتصل بالطوارئ؛ إذا رأيت أنه يحتاج "
+            "مساعدة فاتصل بـ 999 بنفسك."
+        )
     return (
         f"{tag_en}Nafas alert: the air near {device_name} is unsafe. {reason_en(reason_code)} They have not answered "
         f"for 2 minutes. Live status: {link} Nafas does not call emergency services; if you think they need help, "
