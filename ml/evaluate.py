@@ -24,6 +24,7 @@ from ml.features import FEATURE_NAMES, features  # noqa: E402
 from ml.rules import CLASSES, rule_baseline  # noqa: E402
 
 COLUMNS = {"session", "label", "simulated", "pm25", "pm10", "pm25_rise", "voc_rise", "nox", "co2"}
+STUFFY_CO2 = 1000
 
 
 def load_data(path):
@@ -68,25 +69,32 @@ def source(data):
 def split_sessions(data, test_share=0.2, seed=0):
     """Returns (train, test) with whole sessions on each side.
 
-    Sessions are grouped by their event (the most common label that is not clean, or clean), and
-    `test_share` of each group is held out, at least one session.
+    `test_share` of the sessions of each kind is held out, at least one. The kind is the `scenario`
+    column when there is one (so every mix of events is tested), else the session's most common
+    label that is not clean.
     """
     groups = {}
-    for session, labels in data.groupby("session")["label"]:
-        events = labels[labels != "clean"]
+    for session, rows in data.groupby("session"):
+        events = rows["label"][rows["label"] != "clean"]
         kind = "clean" if events.empty else events.mode()[0]
+        if "scenario" in rows and pd.notna(rows["scenario"].iloc[0]):
+            kind = rows["scenario"].iloc[0]
         groups.setdefault(kind, []).append(session)
 
     rng = random.Random(seed)
     held_out = set()
-    for kind in CLASSES:
-        sessions = sorted(groups.get(kind, []))
+    for kind, sessions in sorted(groups.items()):
         if len(sessions) < 2:
-            raise ValueError(f"{kind}: {len(sessions)} session(s), at least 2 are needed to hold one out")
+            raise ValueError(f"{kind}: 1 session, at least 2 are needed to hold one out")
         count = min(max(1, round(len(sessions) * test_share)), len(sessions) - 1)
-        held_out.update(rng.sample(sessions, count))
+        held_out.update(rng.sample(sorted(sessions), count))
     is_test = data["session"].isin(held_out)
-    return data[~is_test], data[is_test]
+    train, test = data[~is_test], data[is_test]
+    for side, rows in (("training", train), ("held-out", test)):
+        missing = set(CLASSES) - set(rows["label"])
+        if missing:
+            raise ValueError(f"no {', '.join(sorted(missing))} in the {side} sessions; add sessions with it")
+    return train, test
 
 
 def score(truth, predicted):
@@ -109,16 +117,28 @@ def score(truth, predicted):
     }
 
 
+def false_stuffy(data, predicted):
+    """How often `stuffy` was answered while CO2 was at or below 1000 ppm."""
+    low = [label for co2, label in zip(data["co2"], predicted) if co2 <= STUFFY_CO2]
+    return {"rows_at_or_below_1000_ppm": len(low), "called_stuffy": low.count("stuffy")}
+
+
 def evaluate(model, data):
-    """The model's scores on `data`, with the rule baseline on the same rows to compare with."""
+    """The model's scores on `data`, with the rule baseline on the same rows to compare with.
+
+    Simulated labels come from the rule thresholds on noise-free air (simulator/generator.py), so on
+    synthetic data the rules can only miss through sensor noise: the comparison favours them.
+    """
     truth = list(data["label"])
+    predicted = list(model.predict(feature_rows(data)))
     rules = [rule_baseline(features(summary))[0] for summary in data.to_dict("records")]
     return {
         "evaluated_on": source(data),
         "sessions": sorted(data["session"].unique().tolist()),
         "rows": len(data),
-        **score(truth, list(model.predict(feature_rows(data)))),
-        "rule_baseline": score(truth, rules),
+        **score(truth, predicted),
+        "false_stuffy": false_stuffy(data, predicted),
+        "rule_baseline": {**score(truth, rules), "false_stuffy": false_stuffy(data, rules)},
     }
 
 

@@ -117,3 +117,40 @@ def test_particles_are_not_filtered_during_warmup():
 def test_power_on_minute_shows_no_voc_rise():
     first = minutes([("clean", 2)], warmup=True)[0]
     assert abs(first["voc_rise"]) < 30 and 80 < first["voc"] < 120
+
+
+# --- labels follow the air, not the script (docs/decisions.md, 2026-12-23) ---
+
+def labelled(phases, **kwargs):
+    return list(g.labelled_summaries(phases, seed=1, **kwargs))
+
+
+def test_stuffy_only_while_co2_is_above_1000():
+    rows = labelled([("clean", 3), ("stuffy", 15), ("clean", 12)])
+    for label, s in rows:
+        if abs(s["co2"] - 1000) > 10:  # closer than that, sensor noise can put the reading on the other side
+            assert (label == "stuffy") == (s["co2"] > 1000)
+    assert rows[3][0] == "clean"    # windows just closed: CO2 is still low
+    assert rows[18][0] == "stuffy"  # windows just opened: CO2 is still high
+    assert rows[-1][0] == "clean"
+
+
+def test_smoke_lasts_until_the_particles_have_cleared():
+    rows = labelled([("clean", 3), ("smoke", 5), ("clean", 8)])
+    assert rows[8][0] == "smoke" and rows[8][1]["pm25"] > 35
+    assert rows[-1][0] == "clean" and rows[-1][1]["pm25"] < 35
+
+
+def test_an_event_too_weak_to_cross_a_threshold_stays_clean():
+    assert {label for label, _ in labelled([("clean", 2), ("smell", 6, 0.5)])} == {"clean"}
+
+
+def test_strength_scales_the_event_and_overlapping_events_add_up():
+    weak, strong = (labelled([("smoke", 10, k)])[-1][1]["pm25"] for k in (0.5, 1.5))
+    assert weak == pytest.approx(8 + 51, abs=2) and strong == pytest.approx(8 + 153, abs=2)
+    both = labelled([("cooking+stuffy", 20)])[-1][1]
+    assert both["pm25"] > 80 and both["co2"] > 1500
+
+
+def test_background_is_where_the_air_starts():
+    assert labelled([("clean", 1)], background={"co2": 850.0})[0][1]["co2"] == pytest.approx(850, abs=10)

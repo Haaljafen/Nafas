@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from ml import train as trainer
-from ml.evaluate import evaluate, feature_rows, load_data, score, split_sessions
+from ml.evaluate import evaluate, false_stuffy, feature_rows, load_data, score, split_sessions
 from ml.features import FEATURE_NAMES, features
 from ml.rules import CLASSES
 
@@ -61,6 +61,19 @@ def test_split_needs_two_sessions_per_class(tmp_path):
         split_sessions(load_data(write_sessions(tmp_path / "one", copies=1)))
 
 
+def test_every_scenario_is_held_out_when_the_data_names_them(data):
+    named = data.assign(scenario=data["session"].str.replace("-0", "-a").str.replace("-1", "-a").str.replace("-2", "-a"))
+    extra = named[named["label"] == "smoke"].assign(scenario="stuffy+smoke")
+    extra["session"] = "mixed-" + extra["session"]
+    train, test = split_sessions(pd.concat([named, extra]))
+    assert set(train["scenario"]) == set(test["scenario"]) == {*(f"{c}-a" for c in CLASSES), "stuffy+smoke"}
+
+
+def test_split_needs_every_class(data):
+    with pytest.raises(ValueError, match="no dust in the training"):
+        split_sessions(data[data["label"] != "dust"])
+
+
 # --- loading ---
 
 @pytest.mark.parametrize("change, message", [
@@ -98,6 +111,12 @@ def test_scores_on_a_known_case():
     matrix = result["confusion_matrix"]
     clean, smoke = matrix["labels"].index("clean"), matrix["labels"].index("smoke")
     assert matrix["matrix"][clean][smoke] == 1 and matrix["matrix"][smoke][clean] == 0  # rows are the truth
+
+
+def test_false_stuffy_counts_only_rows_at_or_below_1000_ppm():
+    rows = pd.DataFrame({"co2": [600, 1000, 1001, 700]})
+    assert false_stuffy(rows, ["stuffy", "stuffy", "stuffy", "clean"]) == {
+        "rows_at_or_below_1000_ppm": 3, "called_stuffy": 2}
 
 
 # --- training ---

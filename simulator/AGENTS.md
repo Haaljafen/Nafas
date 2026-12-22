@@ -10,3 +10,5 @@ Python 3.11, numpy, paho-mqtt.
 - Scenarios in `scenarios/` as small YAML/JSON timelines: `bakhoor_living_room`, `stuffy_classroom`, `vape_cafe`, `dust_storm`, `perfume_bedroom`, `clean_day`.
 - `--fast` mode (e.g. 1 summary per second) for demos and tests.
 - Labelled CSV output for training goes to `DATA_DIR` locally (OBS in the cloud), never into git.
+- Labels describe the air, not the script: the rule threshold (`ml/rules.py`) the noise-free signal crosses that minute (docs/decisions.md, 2026-12-23).
+- `dataset.py --out <new folder> --seed N`: the training set, with strength, length, start, background and humidity varied per session, and some overlapping events. Commands in `ml/README.md`.
