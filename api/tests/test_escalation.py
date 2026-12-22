@@ -327,3 +327,60 @@ def test_the_worker_started_with_the_app_tells_the_contact_when_the_countdown_ru
             time.sleep(0.1)
     assert [m.to for m in alerts.outbox] == [world.FATIMA]
     assert event_row(number).contacts_notified is True
+
+
+# --- the 5-minute rule, and the simulator's --fast mode ---
+
+@pytest.mark.parametrize("minutes_old,starts", [(0, True), (4, True), (6, False), (60, False)])
+def test_only_reports_up_to_five_minutes_old_start_a_countdown(world, minutes_old, starts):
+    r = world.report("leave", when=datetime.now(timezone.utc) - timedelta(minutes=minutes_old))
+    assert (world.event_number(r) in escalation.pending()) is starts
+
+
+class IngestClient:
+    """Stands in for the MQTT client: what the local bridge does, a report in IoTDA's push format to /ingest/iotda."""
+
+    def __init__(self, device_id):
+        self.device_id, self.sent = device_id, []
+
+    def publish(self, topic, payload, qos=0):
+        push = {"resource": "device.property", "event": "report",
+                "notify_data": {"header": {"device_id": self.device_id, "product_id": "test"}, "body": json.loads(payload)}}
+        response = client.post("/ingest/iotda", json=push)
+        assert response.status_code == 200, response.text
+        self.sent.append(response.json())
+
+
+def run_fast(world, phases):
+    """python -m simulator.virtual_device --fast: one report per second (no real waiting here), each stamped a minute
+    after the one before on the device's clock, so every report after the first is dated in the future."""
+    from simulator import virtual_device as vd
+    waits, device = [], IngestClient(world.device_id)
+    vd.run(device, world.device_id, phases, interval=1, sleep=waits.append, seed=1)
+    assert set(waits) == {1}
+    return device.sent
+
+
+def test_fast_simulator_reports_still_start_the_countdown(world):
+    sent = run_fast(world, [("clean", 2), ("smoke", 4)])
+    leave = [r for r in sent if r["decision"] == "Leave"]
+    assert leave, [r["decision"] for r in sent]
+    number = world.event_number(leave[0])
+    assert number in escalation.pending()
+    assert escalation.pending()[number] - time.time() == pytest.approx(escalation.GRACE_SECONDS, abs=5)   # server clock, not the device's
+    assert mine(process(), number) == ["notified"]
+    assert [m.to for m in alerts.outbox] == [world.FATIMA] and "is unsafe" in alerts.outbox[0].message
+
+
+def test_a_fast_run_that_clears_before_the_deadline_still_ends_with_the_softer_alert(world):
+    sent = run_fast(world, [("smoke", 3), ("clean", 3)])
+    assert sent[-1]["decision"] == "Stay"
+    number = world.event_number(next(r for r in sent if r["decision"] == "Leave"))
+    assert mine(process(), number) == ["notified-cleared"]
+    assert "since cleared" in alerts.outbox[0].message
+
+
+def test_a_fast_run_starts_one_countdown_per_leave_event_not_per_report(world):
+    sent = run_fast(world, [("smoke", 4)])
+    numbers = {world.event_number(r) for r in sent if r["decision"] == "Leave"}
+    assert len(numbers) == 1 and numbers <= set(escalation.pending())
