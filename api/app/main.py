@@ -3,7 +3,7 @@ import logging
 
 from fastapi import FastAPI
 
-from api.app.routes import ingest
+from api.app.routes import contacts, ingest
 from api.app.settings import get_settings
 
 # uvicorn only configures its own loggers; give ours (nafas.*) a handler so INFO lines such as the
@@ -22,6 +22,7 @@ app = FastAPI(
 )
 
 app.include_router(ingest.router)
+app.include_router(contacts.router)
 
 
 @app.get("/health", tags=["system"])

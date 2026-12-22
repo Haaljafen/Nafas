@@ -39,3 +39,27 @@ def device_id(services):
     with get_engine().begin() as conn:
         conn.execute(text("DELETE FROM devices WHERE id = :id"), {"id": name})
     get_redis().delete(device_key(name))
+
+
+@pytest.fixture
+def me(services, monkeypatch):
+    """A signed-in user (with a settings row, like the app creates): the user and the headers of their requests.
+    The user and everything they own (contacts, devices' links) are removed afterwards."""
+    from sqlalchemy import text
+
+    from api.app.auth import make_token
+    from api.app.db import User, get_engine
+    from api.app.settings import get_settings
+    from sqlalchemy.orm import Session
+
+    monkeypatch.setenv("JWT_SECRET", "test-secret-not-used-anywhere-else")
+    get_settings.cache_clear()
+    with Session(get_engine()) as s:
+        user = User(email=f"pytest-{uuid.uuid4().hex[:10]}@example.com", password_hash="x")
+        s.add(user)
+        s.commit()
+        user_id = user.id
+    yield user_id, {"Authorization": f"Bearer {make_token(user_id)}"}
+    with get_engine().begin() as conn:
+        conn.execute(text("DELETE FROM users WHERE id = :id"), {"id": user_id})
+    get_settings.cache_clear()
