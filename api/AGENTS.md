@@ -18,7 +18,10 @@ api/
   app/main.py        FastAPI app + routers
   app/routes/        ingest, auth, devices, events, contacts, live, demo
   app/decision.py    decision engine
-  app/alerts.py      send_alert + escalation worker
+  app/alerts.py      send_alert (console mode; never contacts 999)
+  app/escalation.py  the 2-minute "I'm OK" countdown, SOS, live links, background worker
+  app/auth.py        bearer-token sign-in check (current_user)
+  app/pages.py       small bilingual HTML pages (opt-in, live link)
   app/db.py, cache.py, settings.py
   tests/
   Dockerfile, requirements.txt
@@ -45,6 +48,6 @@ Request and response shapes: one example file per endpoint in `contract/api-exam
 | `POST /sos` | sos.json |
 | `GET /contacts` | contacts.json |
 | `POST /contacts`, `POST /contacts/{id}/resend` | contact.json |
-| `POST /contacts/optin` | — (link in the confirmation SMS; #23) |
-| `GET /live/{token}` | — (web page, `web/`) |
+| `POST /contacts/optin`, `GET /contacts/optin?token=` | — (the link in the confirmation SMS is the GET page; its button posts; #23) |
+| `GET /live/{token}`, `GET /live/{token}/state` | — (web page and its JSON, #24) |
 | `GET /demo` | — (web page, `web/`) |

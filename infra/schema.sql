@@ -122,12 +122,27 @@ CREATE TABLE IF NOT EXISTS contacts (
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
--- One row per alert sent. An SOS is level 'sos', one row per contact (sos.json `contact_ids`).
+-- The secret link in an alert text (GET /live/{token}, no sign-in, valid 24 h). One row per escalation or SOS:
+-- every contact told about the same thing gets the same link, and `id` is the SOS id (sos-{id}, sos.json).
+CREATE TABLE IF NOT EXISTS live_links (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  token      VARCHAR(64) NOT NULL UNIQUE,
+  device_id  VARCHAR(64) NOT NULL,
+  event_id   BIGINT NULL,                        -- the Leave event behind an escalation; NULL for an SOS
+  kind       ENUM('escalation','sos') NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  expires_at DATETIME NOT NULL,
+  FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE,
+  FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL
+);
+
+-- One row per alert sent, one per contact. `live_link_id` ties the rows of one SOS (or one escalation) together.
 CREATE TABLE IF NOT EXISTS alerts (
   id         BIGINT AUTO_INCREMENT PRIMARY KEY,
   event_id   BIGINT NULL,
   device_id  VARCHAR(64) NOT NULL,
   contact_id BIGINT NULL,
+  live_link_id BIGINT NULL,
   level      ENUM('1','2','3','sos') NOT NULL,
   channel    ENUM('device','push','sms','email','console') NOT NULL,
   target     VARCHAR(255),
@@ -135,7 +150,8 @@ CREATE TABLE IF NOT EXISTS alerts (
   ts         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL,
   FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE,
-  FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL
+  FOREIGN KEY (contact_id) REFERENCES contacts(id) ON DELETE SET NULL,
+  FOREIGN KEY (live_link_id) REFERENCES live_links(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS model_versions (

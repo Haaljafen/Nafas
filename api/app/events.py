@@ -6,11 +6,12 @@ from api.app.db import Event, Reading
 from api.app.decision import Decision
 
 
-def update_event(session: Session, device_id: str, reading: Reading, d: Decision, model_version: str) -> Event:
+def update_event(session: Session, device_id: str, reading: Reading, d: Decision, model_version: str) -> tuple[Event, bool]:
     """Keeps the open event while decision and type stay the same; otherwise closes it and opens the next.
 
     A new event starts on any change of decision or type (no hold time; decided 2026-12-17).
     A reading older than the open event (a late or replayed report) changes nothing.
+    Returns the event and whether it was just opened.
     """
     open_event = session.scalars(
         select(Event).where(Event.device_id == device_id, Event.ended_at.is_(None)).order_by(Event.ts.desc()).limit(1)
@@ -18,7 +19,7 @@ def update_event(session: Session, device_id: str, reading: Reading, d: Decision
 
     if open_event:
         if reading.ts < open_event.ts or (open_event.decision, open_event.type) == (d.decision, d.type):
-            return open_event
+            return open_event, False
         open_event.ended_at = reading.ts
 
     event = Event(
@@ -38,4 +39,4 @@ def update_event(session: Session, device_id: str, reading: Reading, d: Decision
     )
     session.add(event)
     session.flush()
-    return event
+    return event, True

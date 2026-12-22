@@ -1,9 +1,13 @@
 """Nafas API: ingest, decision, state for the app, web pages. OpenAPI page at /docs."""
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from api.app.routes import contacts, ingest
+from api.app import escalation
+from api.app.db import session_factory
+from api.app.routes import contacts, events, ingest, live, sos
 from api.app.settings import get_settings
 
 # uvicorn only configures its own loggers; give ours (nafas.*) a handler so INFO lines such as the
@@ -15,7 +19,19 @@ if not _log.handlers:
     _log.addHandler(_handler)
 _log.setLevel(logging.INFO)
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Runs the "I'm OK" countdown worker for as long as the API is up."""
+    task = asyncio.create_task(escalation.worker(session_factory()))
+    try:
+        yield
+    finally:
+        task.cancel()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="Nafas API",
     version="0.1.0",
     description="Air-quality decisions (Stay / Careful / Leave) from the Nafas sensor.",
@@ -23,6 +39,9 @@ app = FastAPI(
 
 app.include_router(ingest.router)
 app.include_router(contacts.router)
+app.include_router(events.router)
+app.include_router(sos.router)
+app.include_router(live.router)
 
 
 @app.get("/health", tags=["system"])

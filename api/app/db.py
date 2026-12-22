@@ -145,12 +145,24 @@ class Contact(Base):
     optin_token: Mapped[str | None] = mapped_column(String(64), unique=True)
 
 
+class LiveLink(Base):
+    __tablename__ = "live_links"
+    id: Mapped[int] = _id()
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    device_id: Mapped[str] = mapped_column(ForeignKey("devices.id", ondelete="CASCADE"))
+    event_id: Mapped[int | None] = mapped_column(ForeignKey("events.id", ondelete="SET NULL"))
+    kind: Mapped[str] = mapped_column(Enum("escalation", "sos"))
+    created_at: Mapped[datetime] = _now()
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+
+
 class Alert(Base):
     __tablename__ = "alerts"
     id: Mapped[int] = _id()
     event_id: Mapped[int | None] = mapped_column(ForeignKey("events.id", ondelete="SET NULL"))
     device_id: Mapped[str] = mapped_column(ForeignKey("devices.id", ondelete="CASCADE"))
     contact_id: Mapped[int | None] = mapped_column(ForeignKey("contacts.id", ondelete="SET NULL"))
+    live_link_id: Mapped[int | None] = mapped_column(ForeignKey("live_links.id", ondelete="SET NULL"))
     level: Mapped[str] = mapped_column(Enum("1", "2", "3", "sos"))
     channel: Mapped[str] = mapped_column(Enum("device", "push", "sms", "email", "console"))
     target: Mapped[str | None] = mapped_column(String(255))
@@ -182,6 +194,10 @@ def get_engine():
 @lru_cache
 def _session_factory():
     return sessionmaker(bind=get_engine(), expire_on_commit=False)
+
+
+def session_factory():
+    return _session_factory()
 
 
 def get_session():

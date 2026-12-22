@@ -63,3 +63,65 @@ def me(services, monkeypatch):
     with get_engine().begin() as conn:
         conn.execute(text("DELETE FROM users WHERE id = :id"), {"id": user_id})
     get_settings.cache_clear()
+
+
+class World:
+    """A signed-in user who owns a simulated device called Salon, with Fatima (opted in) and Noor (pending)."""
+
+    FATIMA = "+97330000001"
+    NOOR = "+97330000003"
+
+    def __init__(self, user_id, headers, device_id, fatima_id, noor_id):
+        self.user_id, self.headers, self.device_id = user_id, headers, device_id
+        self.fatima_id, self.noor_id = fatima_id, noor_id
+
+    def report(self, kind="leave", when=None, device_name=None):
+        """One device report through POST /ingest/iotda, stamped now (or `when`)."""
+        import copy
+        import json
+        from datetime import datetime, timezone
+        from pathlib import Path
+
+        from fastapi.testclient import TestClient
+
+        from api.app.main import app
+
+        example = json.loads((Path(__file__).parents[2] / "contract" / "payload.schema.json").read_text())["examples"][0]
+        body = copy.deepcopy(example)
+        service = body["services"][0]
+        service["event_time"] = (when or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%SZ")
+        if kind == "stay":
+            service["properties"].update(pm25=6, pm10=9, pm25_rise=0, voc=70, voc_rise=0, nox=1, co2=610)
+        push = {"resource": "device.property", "event": "report",
+                "notify_data": {"header": {"device_id": self.device_id, "product_id": "test"}, "body": body}}
+        response = TestClient(app).post("/ingest/iotda", json=push)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def event_number(self, response):
+        return int(response["event_id"].split("-")[1])
+
+
+@pytest.fixture
+def world(me, device_id):
+    from sqlalchemy import select
+    from sqlalchemy.orm import Session
+
+    from api.app import alerts, escalation
+    from api.app.db import Contact, Device, Event, get_engine
+
+    user_id, headers = me
+    alerts.outbox.clear()
+    with Session(get_engine()) as s:
+        s.add(Device(id=device_id, user_id=user_id, name="Salon", simulated=True))
+        fatima = Contact(user_id=user_id, name="Fatima", relation="mum", phone=World.FATIMA, opted_in=True, optin_token="t" * 32)
+        noor = Contact(user_id=user_id, name="Noor", relation="friend", phone=World.NOOR, email="noor@example.com",
+                       opted_in=False, optin_token="u" * 32)
+        s.add_all([fatima, noor])
+        s.commit()
+        w = World(user_id, headers, device_id, fatima.id, noor.id)
+    yield w
+    with Session(get_engine()) as s:
+        for event_id in s.scalars(select(Event.id).where(Event.device_id == device_id)):
+            escalation.cancel(event_id)
+    alerts.outbox.clear()

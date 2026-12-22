@@ -18,10 +18,11 @@ from sqlalchemy import select
 from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.orm import Session
 
-from api.app import cache
+from api.app import cache, escalation
 from api.app.db import Device, Profile, Reading, get_session
 from api.app.decision import decide, device_state
 from api.app.events import update_event
+from api.app.times import utcnow
 from ml.features import features
 from ml.rules import rule_baseline
 
@@ -82,6 +83,7 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
     # Until a trained model is loaded from OBS, the rule baseline classifies (MODEL_VERSION=rules).
     model_version = "rules"
     stored = []
+    countdowns = []  # Leave events opened by these reports: the "I'm OK" countdown starts after the commit
     for service in push.notify_data.body["services"]:
         props = service["properties"]
         ts = parse_event_time(service.get("event_time"))
@@ -103,12 +105,22 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
         sensitive = bool(device.user_id and session.scalar(select(Profile.is_sensitive).where(Profile.user_id == device.user_id)))
         label, confidence = rule_baseline(features(props))
         decision = decide(props, label, confidence, sensitive=sensitive, previous_co2=previous_co2)
-        event = update_event(session, device_id, reading, decision, model_version)
+        event, opened = update_event(session, device_id, reading, decision, model_version)
+        if opened and event.decision == "Leave" and (utcnow() - ts).total_seconds() <= escalation.MAX_REPORT_AGE_SECONDS:
+            countdowns.append(event.id)  # an old report (a replay) never starts one
         state = device_state(
             decision, props, ts, {"id": device.id, "name": device.name, "timezone": device.timezone}, event.id, model_version
         )
         stored.append((reading, ts, props, decision, state))
     session.commit()
+
+    for event_id in countdowns:
+        try:
+            escalation.schedule(event_id)
+        except Exception:
+            # Without the countdown the contacts would not be told, so this is an error, not a warning.
+            # The worker's recovery pass at the next start picks the event up again.
+            log.exception("device %s: could not start the countdown for event %s", device_id, event_id)
 
     # The reading is safe in MySQL. A Redis failure must not make IoTDA retry and store it twice;
     # the next summary (at most 60 s later) refreshes the live state.

@@ -63,4 +63,4 @@ Conventions:
 | `dust_high` | There is a lot of dust in the air. | | `avoid_source` | Move away from the smell and let fresh air in. |
 | `gas_high` | Gas or a strong smell is in the air. | | | |
 
-Still to add, when that page is built: `GET /live/{token}` (live-link page).
+`GET /live/{token}` is a web page (HTML) and `GET /live/{token}/state` its JSON; they have no example file (see docs/decisions.md, 2026-12-22).
