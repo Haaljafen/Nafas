@@ -2,7 +2,8 @@
 Emergency contacts and their opt-in (#23).
 
 A contact starts `pending`. They get one text with a link; only when they open it and agree is `opted_in` set
-(the app shows `confirmed`). Alerts (escalation, SOS) go to opted-in contacts only: see api/app/escalation.py.
+(the app shows `confirmed`). The same link lets them stop alerts again (opt-out) or decline. Alerts (escalation,
+SOS) go to opted-in contacts only, looked up when the alert is sent: see api/app/escalation.py.
 """
 import json
 import logging
@@ -154,6 +155,8 @@ def resend(contact_id: str, user: User = Depends(current_user), session: Session
     contact = owned_contact(session, user, contact_id)
     if contact.opted_in:
         return contact_json(contact)  # already agreed: nothing to send
+    if contact.opted_out_at is not None:
+        raise HTTPException(409, "this contact asked not to get alerts; they can turn them back on from their link")
     contact.optin_token = secrets.token_urlsafe(24)  # the earlier link stops working
     session.commit()
     if not send_optin(contact):
@@ -171,15 +174,31 @@ def contact_by_token(session: Session, token: str) -> Contact | None:
 
 @router.post("/contacts/optin")
 def optin(body: OptinIn, session: Session = Depends(get_session)) -> dict:
-    """The contact agrees. No sign-in: the secret link is the proof. Repeating it changes nothing."""
+    """The contact agrees (or agrees again after stopping). No sign-in: the secret link is the proof. Repeating it changes nothing."""
     contact = contact_by_token(session, body.token)
     if not contact:
         raise HTTPException(404, "this link is not valid any more")
     if not contact.opted_in:
         contact.opted_in = True
         contact.optin_ts = datetime.now(timezone.utc).replace(tzinfo=None)
+        contact.opted_out_at = None
         session.commit()
     return {"status": "confirmed"}
+
+
+@router.post("/contacts/optout")
+def optout(body: OptinIn, session: Session = Depends(get_session)) -> dict:
+    """The contact stops alerts, or says no thanks to the invitation. Effective at once, also for a countdown already
+    running (contacts are looked up when the alert is sent). Repeating it changes nothing."""
+    contact = contact_by_token(session, body.token)
+    if not contact:
+        raise HTTPException(404, "this link is not valid any more")
+    if contact.opted_out_at is None:
+        contact.opted_out_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    if contact.opted_in:
+        contact.opted_in = False
+    session.commit()
+    return {"status": "stopped"}
 
 
 T = {
@@ -187,39 +206,44 @@ T = {
         "title": "Nafas emergency contact", "ask": "Be an emergency contact?",
         "body": "Someone added you to get a message if the air around them becomes unsafe and they do not answer. "
                 "You will not get anything else. Nafas never calls emergency services by itself.",
-        "agree": "Yes, I agree", "done": "Thank you. You are confirmed.", "bad": "This link is not valid any more.",
-        "fail": "Something went wrong. Please try again.",
+        "agree": "Yes, I agree", "decline": "No thanks", "done": "Thank you. You are confirmed.",
+        "stop": "Stop alerts", "stopped": "Alerts are stopped. You will not get any more messages from Nafas for this person.",
+        "again": "Turn alerts back on", "bad": "This link is not valid any more.", "fail": "Something went wrong. Please try again.",
     },
     "ar": {
         "title": "جهة اتصال للطوارئ في نَفَس", "ask": "هل تقبل أن تكون جهة اتصال للطوارئ؟",
         "body": "أضافك شخص لتصلك رسالة إذا أصبح الهواء حوله غير آمن ولم يردّ. لن تصلك أي رسائل أخرى. "
                 "نَفَس لا يتصل بالطوارئ من تلقاء نفسه.",
-        "agree": "نعم، أوافق", "done": "شكرًا لك. تم تأكيدك.", "bad": "هذا الرابط لم يعد صالحًا.",
-        "fail": "حدث خطأ. حاول مرة أخرى.",
+        "agree": "نعم، أوافق", "decline": "لا، شكرًا", "done": "شكرًا لك. تم تأكيدك.",
+        "stop": "أوقف التنبيهات", "stopped": "تم إيقاف التنبيهات. لن تصلك أي رسائل أخرى من نَفَس بخصوص هذا الشخص.",
+        "again": "أعد تشغيل التنبيهات", "bad": "هذا الرابط لم يعد صالحًا.", "fail": "حدث خطأ. حاول مرة أخرى.",
     },
 }
 
 
 @router.get("/contacts/optin", response_class=HTMLResponse, include_in_schema=False)
 def optin_page(request: Request, token: str = "", session: Session = Depends(get_session)):
-    """The page behind the link in the text. Opening it changes nothing; the button posts the agreement."""
+    """The page behind the link in the text. Opening it changes nothing; the buttons post the choice."""
     lang = pick_lang(request)
     t = T[lang]
     contact = contact_by_token(session, token) if token else None
     if not contact:
         return page(request, lang, t["title"], f'<div class="card"><h1>{escape(t["bad"])}</h1></div>', status_code=404)
+
+    def button(action: str, label: str) -> str:
+        return f'<button data-action="{action}">{escape(label)}</button>'
+
     if contact.opted_in:
-        return page(request, lang, t["title"], f'<div class="card stay"><h1>{escape(t["done"])}</h1></div>')
-    body = (
-        f'<div class="card"><h1>{escape(t["ask"])}</h1><p>{escape(t["body"])}</p>'
-        f'<button id="agree">{escape(t["agree"])}</button><p id="msg" class="muted"></p></div>'
-    )
+        card = f'<div class="card stay"><h1>{escape(t["done"])}</h1>{button("optout", t["stop"])}'
+    elif contact.opted_out_at is not None:
+        card = f'<div class="card"><h1>{escape(t["stopped"])}</h1>{button("optin", t["again"])}'
+    else:
+        card = f'<div class="card"><h1>{escape(t["ask"])}</h1><p>{escape(t["body"])}</p>{button("optin", t["agree"])}{button("optout", t["decline"])}'
+    body = card + '<p id="msg" class="muted"></p></div>'
     script = (
-        "document.getElementById('agree').onclick=async function(){var b=this;b.disabled=true;"
-        "try{var r=await fetch('/contacts/optin',{method:'POST',headers:{'Content-Type':'application/json'},"
-        f"body:JSON.stringify({{token:{json.dumps(token)}}})}});"
-        f"if(!r.ok)throw 0;document.querySelector('.card').className='card stay';"
-        f"document.querySelector('.card').innerHTML='<h1>'+{json.dumps(t['done'])}+'</h1>';}}"
-        f"catch(e){{b.disabled=false;document.getElementById('msg').textContent={json.dumps(t['fail'])};}}}};"
+        "document.querySelectorAll('button[data-action]').forEach(function(b){b.onclick=async function(){b.disabled=true;"
+        "try{var r=await fetch('/contacts/'+b.dataset.action,{method:'POST',headers:{'Content-Type':'application/json'},"
+        f"body:JSON.stringify({{token:{json.dumps(token)}}})}});if(!r.ok)throw 0;location.reload();}}"
+        f"catch(e){{b.disabled=false;document.getElementById('msg').textContent={json.dumps(t['fail'])};}}}};}});"
     )
     return page(request, lang, t["title"], body, script=script)

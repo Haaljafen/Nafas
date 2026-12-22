@@ -384,3 +384,18 @@ def test_a_fast_run_starts_one_countdown_per_leave_event_not_per_report(world):
     sent = run_fast(world, [("smoke", 4)])
     numbers = {world.event_number(r) for r in sent if r["decision"] == "Leave"}
     assert len(numbers) == 1 and numbers <= set(escalation.pending())
+
+
+# --- opting out while a countdown is running ---
+
+def test_a_contact_who_opts_out_before_the_deadline_is_not_told(world):
+    number = world.event_number(world.report("leave"))
+    assert client.post("/contacts/optout", json={"token": "t" * 32}).status_code == 200     # Fatima's own link
+    assert mine(process(), number) == ["no-contacts"]
+    assert not alerts.outbox and not alert_rows(world.device_id)
+
+
+def test_a_contact_who_opts_out_is_not_sent_the_sos(world):
+    client.post("/contacts/optout", json={"token": "t" * 32})
+    assert client.post("/sos", json={"device_id": world.device_id}, headers=world.headers).status_code == 409
+    assert not alerts.outbox

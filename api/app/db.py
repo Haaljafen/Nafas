@@ -142,6 +142,7 @@ class Contact(Base):
     email: Mapped[str | None] = mapped_column(String(255))
     opted_in: Mapped[bool] = mapped_column(Boolean, server_default="0")
     optin_ts: Mapped[datetime | None] = mapped_column(DateTime)
+    opted_out_at: Mapped[datetime | None] = mapped_column(DateTime)
     optin_token: Mapped[str | None] = mapped_column(String(64), unique=True)
 
 

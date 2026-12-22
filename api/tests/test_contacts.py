@@ -133,7 +133,7 @@ def test_opening_the_link_does_not_confirm_only_the_button_does(me):
     _, headers = me
     token = token_of(add(headers).json()["id"])
     page = client.get(f"/contacts/optin?token={token}")
-    assert page.status_code == 200 and "agree" in page.text and "/contacts/optin" in page.text
+    assert page.status_code == 200 and "agree" in page.text and 'data-action="optin"' in page.text
     assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "pending"
 
 
@@ -213,3 +213,110 @@ def test_only_opted_in_contacts_are_returned_for_alerts(me):
     client.post("/contacts/optin", json={"token": token_of(a["id"])})
     with Session(get_engine()) as s:
         assert [c.name for c in opted_in_contacts(s, user_id)] == ["Mariam"]
+
+
+# --- the response shapes of the examples (#23 "Done when") ---
+
+def same_shape(actual, example):
+    """Same keys; where the example has a value its type matches; where it has null we accept null or text."""
+    assert set(actual) == set(example)
+    for key, value in example.items():
+        assert (actual[key] is None or isinstance(actual[key], str)) if value is None else type(actual[key]) is type(value), key
+
+
+def test_every_contact_response_has_the_shape_of_the_examples(me):
+    _, headers = me
+    example = json.loads((EXAMPLES / "contact.json").read_text())
+    listed = json.loads((EXAMPLES / "contacts.json").read_text())["contacts"]
+    created = add(headers).json()
+    same_shape(created, example)
+    same_shape(client.post(f"/contacts/{created['id']}/resend", headers=headers).json(), example)
+    (one,) = client.get("/contacts", headers=headers).json()["contacts"]
+    same_shape(one, listed[0])
+    assert one["status"] in ("pending", "confirmed") and one["relation"] in (None, "mum", "dad", "sibling", "partner", "friend", "teacher", "doctor", "other")
+    assert created["id"].startswith("ct-") and created["id"][3:].isdigit()
+    client.post("/contacts/optin", json={"token": token_of(created["id"])})
+    same_shape(client.get("/contacts", headers=headers).json()["contacts"][0], listed[0])
+
+
+# --- opt-out ---
+
+def optin_for(headers, **overrides):
+    contact = add(headers, **overrides).json()
+    token = token_of(contact["id"])
+    assert client.post("/contacts/optin", json={"token": token}).status_code == 200
+    return contact, token
+
+
+def test_a_confirmed_contact_can_stop_alerts(me):
+    user_id, headers = me
+    contact, token = optin_for(headers)
+    assert client.post("/contacts/optout", json={"token": token}).json() == {"status": "stopped"}
+    assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "pending"
+    with Session(get_engine()) as s:
+        row = s.get(Contact, int(contact["id"].split("-")[1]))
+        assert row.opted_in is False and row.opted_out_at is not None
+        assert opted_in_contacts(s, user_id) == []
+
+
+def test_stopping_twice_changes_nothing_and_keeps_the_first_time(me):
+    _, headers = me
+    contact, token = optin_for(headers)
+    client.post("/contacts/optout", json={"token": token})
+    with Session(get_engine()) as s:
+        first = s.get(Contact, int(contact["id"].split("-")[1])).opted_out_at
+    assert client.post("/contacts/optout", json={"token": token}).status_code == 200
+    with Session(get_engine()) as s:
+        assert s.get(Contact, int(contact["id"].split("-")[1])).opted_out_at == first
+
+
+def test_saying_no_thanks_to_the_invitation_is_an_opt_out_too(me):
+    _, headers = me
+    contact = add(headers).json()
+    assert client.post("/contacts/optout", json={"token": token_of(contact["id"])}).status_code == 200
+    with Session(get_engine()) as s:
+        row = s.get(Contact, int(contact["id"].split("-")[1]))
+        assert row.opted_in is False and row.opted_out_at is not None
+
+
+def test_opting_out_with_a_wrong_token_changes_nobody(me):
+    _, headers = me
+    optin_for(headers)
+    assert client.post("/contacts/optout", json={"token": "x" * 32}).status_code == 404
+    assert client.get("/contacts", headers=headers).json()["contacts"][0]["status"] == "confirmed"
+
+
+def test_the_user_cannot_resend_to_someone_who_opted_out(me):
+    _, headers = me
+    contact, token = optin_for(headers)
+    client.post("/contacts/optout", json={"token": token})
+    alerts.outbox.clear()
+    assert client.post(f"/contacts/{contact['id']}/resend", headers=headers).status_code == 409
+    assert not alerts.outbox
+
+
+def test_the_contact_can_turn_alerts_back_on_from_their_own_link(me):
+    user_id, headers = me
+    contact, token = optin_for(headers)
+    client.post("/contacts/optout", json={"token": token})
+    assert client.post("/contacts/optin", json={"token": token}).json() == {"status": "confirmed"}
+    with Session(get_engine()) as s:
+        row = s.get(Contact, int(contact["id"].split("-")[1]))
+        assert row.opted_in is True and row.opted_out_at is None
+        assert [c.name for c in opted_in_contacts(s, user_id)] == ["Mariam"]
+
+
+def test_the_link_page_offers_the_right_button_for_each_state_in_both_languages(me):
+    _, headers = me
+    contact = add(headers).json()
+    token = token_of(contact["id"])
+    pending = client.get(f"/contacts/optin?token={token}").text
+    assert 'data-action="optin"' in pending and 'data-action="optout"' in pending and "No thanks" in pending
+    client.post("/contacts/optin", json={"token": token})
+    confirmed = client.get(f"/contacts/optin?token={token}").text
+    assert 'data-action="optout"' in confirmed and 'data-action="optin"' not in confirmed and "Stop alerts" in confirmed
+    assert "أوقف التنبيهات" in client.get(f"/contacts/optin?token={token}&lang=ar").text
+    client.post("/contacts/optout", json={"token": token})
+    stopped = client.get(f"/contacts/optin?token={token}").text
+    assert "Alerts are stopped" in stopped and 'data-action="optin"' in stopped and "Turn alerts back on" in stopped
+    assert "تم إيقاف التنبيهات" in client.get(f"/contacts/optin?token={token}&lang=ar").text

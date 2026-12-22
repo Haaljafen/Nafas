@@ -48,6 +48,6 @@ Request and response shapes: one example file per endpoint in `contract/api-exam
 | `POST /sos` | sos.json |
 | `GET /contacts` | contacts.json |
 | `POST /contacts`, `POST /contacts/{id}/resend` | contact.json |
-| `POST /contacts/optin`, `GET /contacts/optin?token=` | — (the link in the confirmation SMS is the GET page; its button posts; #23) |
+| `POST /contacts/optin`, `POST /contacts/optout`, `GET /contacts/optin?token=` | — (the link in the confirmation SMS is the GET page; its buttons post; #23) |
 | `GET /live/{token}`, `GET /live/{token}/state` | — (web page and its JSON, #24) |
 | `GET /demo` | — (web page, `web/`) |

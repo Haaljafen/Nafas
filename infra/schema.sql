@@ -118,6 +118,7 @@ CREATE TABLE IF NOT EXISTS contacts (
   email          VARCHAR(255),
   opted_in       BOOLEAN NOT NULL DEFAULT FALSE,
   optin_ts       DATETIME NULL,
+  opted_out_at   DATETIME NULL,                  -- the contact said stop or no thanks; NULL once they agree again; Resend is refused while set
   optin_token    VARCHAR(64) NULL UNIQUE,        -- in the confirmation SMS link (POST /contacts/optin)
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
