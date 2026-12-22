@@ -24,9 +24,17 @@ def device_key(device_id: str) -> str:
 
 
 def set_live_state(device_id: str, state: dict) -> None:
-    """Merges `state` into the device's hash. Values are stored as strings, booleans as 1 / 0."""
+    """Merges `state` into the device's hash. Values are stored as strings, booleans as 1 / 0.
+    A value of None removes the field, so a Stay clears the previous event id."""
+    key = device_key(device_id)
     mapping = {k: int(v) if isinstance(v, bool) else v for k, v in state.items() if v is not None}
-    get_redis().hset(device_key(device_id), mapping=mapping)
+    gone = [k for k, v in state.items() if v is None]
+    pipe = get_redis().pipeline()
+    if mapping:
+        pipe.hset(key, mapping=mapping)
+    if gone:
+        pipe.hdel(key, *gone)
+    pipe.execute()
 
 
 def get_live_state(device_id: str) -> dict:

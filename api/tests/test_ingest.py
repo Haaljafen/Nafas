@@ -1,17 +1,19 @@
 import copy
 import json
 import time
-from datetime import timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from api.app import cache
-from api.app.db import Device, Reading, get_engine
+from api.app.db import Device, Event, Profile, Reading, User, get_engine
 from api.app.main import app
 from sqlalchemy.orm import Session
+from simulator import generator
+from simulator.virtual_device import load_scenario
 
 client = TestClient(app)
 EXAMPLE = json.loads((Path(__file__).parents[2] / "contract" / "payload.schema.json").read_text())["examples"][0]
@@ -174,3 +176,122 @@ def test_redis_failure_keeps_the_reading_and_says_so(device_id, monkeypatch):
     response = client.post("/ingest/iotda", json=push(device_id))
     assert response.status_code == 200 and response.json()["cached"] is False
     assert len(readings_of(device_id)) == 1
+
+
+# --- decision engine behind the endpoint: events in MySQL, state in Redis ---
+
+STATE_KEYS = list(json.loads((Path(__file__).parents[2] / "contract" / "api-examples" / "device-state.json").read_text()))
+T0 = datetime(2026, 12, 7, 5, 0, 0)  # 08:00 in Bahrain
+
+
+def send(device_id, minute, **overrides):
+    """One report `minute` minutes after T0 (clean air unless changed)."""
+    props = {"pm25": 8, "pm10": 12, "pm25_rise": 0, "voc": 100, "voc_rise": 0, "nox": 1, "co2": 600,
+             "rh": 50, "temp": 25, "event": "none", "simulated": True, **overrides}
+    when = (T0 + timedelta(minutes=minute)).strftime("%Y%m%dT%H%M%SZ")
+    response = client.post("/ingest/iotda", json=push(device_id, generator.report(props, when)))
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def events_of(device_id):
+    with Session(get_engine()) as s:
+        return s.scalars(select(Event).where(Event.device_id == device_id).order_by(Event.ts, Event.id)).all()
+
+
+def live_state(device_id):
+    return json.loads(cache.get_live_state(device_id)["state"])
+
+
+SMOKE = dict(pm25=96, pm10=110, pm25_rise=40, voc=180, nox=4)
+
+
+def test_clean_air_is_stay_with_an_open_stay_event_and_no_event_id(device_id):
+    result = send(device_id, 0)
+    assert (result["decision"], result["event_id"]) == ("Stay", None)
+    (event,) = events_of(device_id)
+    assert (event.decision, event.type, event.ended_at, event.simulated) == ("Stay", "clean", None, True)
+    state = live_state(device_id)
+    assert list(state) == STATE_KEYS and state["event_id"] is None and state["decision"] == "Stay"
+
+
+def test_smoke_is_leave_with_an_event_id_and_the_state_shape(device_id):
+    result = send(device_id, 0, **SMOKE)
+    (event,) = events_of(device_id)
+    assert result["decision"] == "Leave" and result["event_id"] == f"evt-{event.id}"
+    assert (event.decision, event.type, event.reason_code, event.advice_code) == ("Leave", "smoke", "pm_rising", "leave_room_inhaler")
+    assert event.model_version == "rules" and event.reading_id == readings_of(device_id)[0].id
+    state = live_state(device_id)
+    assert list(state) == STATE_KEYS
+    assert state["event_id"] == f"evt-{event.id}" and state["levels"]["pm25"] == "high" and state["rising"]["pm25"] is True
+    assert state["device"] == {"id": device_id, "name": "Nafas", "online": True}
+    assert state["updated_at"] == "2026-12-07T08:00:00+03:00" and state["simulated"] is True
+
+
+def test_same_decision_keeps_one_open_event(device_id):
+    send(device_id, 0, **SMOKE)
+    send(device_id, 1, **SMOKE)
+    assert len(events_of(device_id)) == 1 and events_of(device_id)[0].ended_at is None
+
+
+def test_a_change_closes_the_event_and_opens_the_next(device_id):
+    send(device_id, 0)
+    send(device_id, 1, **SMOKE)
+    send(device_id, 2)
+    stay1, leave, stay2 = events_of(device_id)
+    assert [e.decision for e in (stay1, leave, stay2)] == ["Stay", "Leave", "Stay"]
+    assert stay1.ended_at == leave.ts == T0 + timedelta(minutes=1)
+    assert leave.ended_at == stay2.ts == T0 + timedelta(minutes=2)
+    assert stay2.ended_at is None
+    assert live_state(device_id)["event_id"] is None  # back to Stay clears the event id
+
+
+def test_a_change_of_type_with_the_same_decision_is_a_new_event(device_id):
+    send(device_id, 0, **SMOKE)
+    send(device_id, 1, pm25=70, pm10=220, pm25_rise=1, voc=100, nox=1)  # dust: also Leave
+    smoke, dust = events_of(device_id)
+    assert (smoke.type, dust.type) == ("smoke", "dust") and smoke.ended_at == dust.ts
+
+
+def test_a_late_report_does_not_touch_the_events(device_id):
+    send(device_id, 5, **SMOKE)
+    send(device_id, 2)  # older than the open event
+    (event,) = events_of(device_id)
+    assert event.decision == "Leave" and event.ended_at is None
+
+
+def test_co2_rising_uses_the_previous_reading_in_mysql(device_id):
+    send(device_id, 0, co2=900)
+    send(device_id, 1, co2=1010)
+    assert live_state(device_id)["rising"]["co2"] is True
+    send(device_id, 2, co2=1030)
+    assert live_state(device_id)["rising"]["co2"] is False
+
+
+def test_sensitive_profile_raises_the_decision(device_id):
+    with Session(get_engine()) as s:
+        user = User(email=f"{device_id}@example.com", password_hash="x")
+        s.add(user)
+        s.flush()
+        s.add(Profile(user_id=user.id, condition="asthma", is_sensitive=True))
+        s.execute(text("INSERT INTO devices (id, user_id, simulated) VALUES (:id, :u, 1)"), {"id": device_id, "u": user.id})
+        s.commit()
+        user_id = user.id
+    try:
+        assert send(device_id, 0, pm25=40, pm10=45, pm25_rise=0)["decision"] == "Leave"   # pm25 > 35 and sensitive
+        assert send(device_id, 1, pm25=30, pm10=35, co2=1200)["decision"] == "Careful"   # stuffy, pm25 not above 35
+    finally:
+        with Session(get_engine()) as s:
+            s.execute(text("DELETE FROM users WHERE id = :id"), {"id": user_id})
+            s.commit()
+
+
+def test_replaying_a_scenario_gives_the_expected_events(device_id):
+    """vape_cafe: two smoke bursts, so two Leave events, and every burst is followed by a Stay."""
+    for i, props in enumerate(generator.summaries(load_scenario("vape_cafe"), seed=1)):
+        client.post("/ingest/iotda", json=push(device_id, generator.report(props, (T0 + timedelta(minutes=i)).strftime("%Y%m%dT%H%M%SZ"))))
+    events = events_of(device_id)
+    assert [e.decision for e in events] == ["Stay", "Leave", "Stay", "Leave", "Stay"]
+    assert all(e.ended_at == nxt.ts for e, nxt in zip(events, events[1:])) and events[-1].ended_at is None
+    assert {e.decision for e in events} <= {"Stay", "Careful", "Leave"}
+    assert live_state(device_id)["decision"] == "Stay"

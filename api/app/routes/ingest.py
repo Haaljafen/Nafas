@@ -14,11 +14,16 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, HTTPException
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.orm import Session
 
 from api.app import cache
-from api.app.db import Device, Reading, get_session
+from api.app.db import Device, Profile, Reading, get_session
+from api.app.decision import decide, device_state
+from api.app.events import update_event
+from ml.features import features
+from ml.rules import rule_baseline
 
 log = logging.getLogger("nafas.ingest")
 
@@ -74,6 +79,8 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
         raise HTTPException(422, detail=errors)
 
     device_id = push.notify_data.header.device_id
+    # Until a trained model is loaded from OBS, the rule baseline classifies (MODEL_VERSION=rules).
+    model_version = "rules"
     stored = []
     for service in push.notify_data.body["services"]:
         props = service["properties"]
@@ -85,18 +92,33 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
             .values(id=device_id, simulated=props["simulated"], last_seen_at=ts)
             .on_duplicate_key_update(last_seen_at=ts)
         )
+        previous_co2 = session.scalar(
+            select(Reading.co2).where(Reading.device_id == device_id, Reading.ts < ts).order_by(Reading.ts.desc()).limit(1)
+        )
         reading = Reading(device_id=device_id, ts=ts, **props)
         session.add(reading)
         session.flush()
-        stored.append((reading, ts, props))
+
+        device = session.get(Device, device_id)
+        sensitive = bool(device.user_id and session.scalar(select(Profile.is_sensitive).where(Profile.user_id == device.user_id)))
+        label, confidence = rule_baseline(features(props))
+        decision = decide(props, label, confidence, sensitive=sensitive, previous_co2=previous_co2)
+        event = update_event(session, device_id, reading, decision, model_version)
+        state = device_state(
+            decision, props, ts, {"id": device.id, "name": device.name, "timezone": device.timezone}, event.id, model_version
+        )
+        stored.append((reading, ts, props, decision, state))
     session.commit()
 
     # The reading is safe in MySQL. A Redis failure must not make IoTDA retry and store it twice;
     # the next summary (at most 60 s later) refreshes the live state.
     cached = True
     try:
-        reading, ts, props = stored[-1]
-        cache.set_live_state(device_id, {**props, "ts": ts.isoformat(), "reading_id": reading.id})
+        reading, ts, props, decision, state = stored[-1]
+        cache.set_live_state(device_id, {
+            **props, "ts": ts.isoformat(), "reading_id": reading.id,
+            "state": json.dumps(state), "ask_user": decision.ask_user,
+        })
     except Exception:
         cached = False
         log.exception("device %s: the reading is stored but the live state could not be written to Redis", device_id)
@@ -104,4 +126,8 @@ def ingest_iotda(push: IoTDAPush, session: Session = Depends(get_session)) -> di
     took_ms = (time.perf_counter() - started) * 1000
     log.log(logging.WARNING if took_ms > BUDGET_MS else logging.INFO,
             "ingest device=%s readings=%d took_ms=%.1f", device_id, len(stored), took_ms)
-    return {"status": "ok", "device_id": device_id, "readings": len(stored), "cached": cached, "took_ms": round(took_ms, 1)}
+    last = stored[-1][4]
+    return {
+        "status": "ok", "device_id": device_id, "readings": len(stored), "decision": last["decision"],
+        "event_id": last["event_id"], "cached": cached, "took_ms": round(took_ms, 1),
+    }

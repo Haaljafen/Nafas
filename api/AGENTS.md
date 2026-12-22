@@ -7,7 +7,7 @@ Python 3.11, FastAPI, SQLAlchemy, redis-py, pydantic. Runs in Docker on ECS.
 - `POST /ingest/iotda` accepts IoTDA's HTTP push wrapper (see `contract/README.md`). Validate the inner properties against `contract/payload.schema.json`.
 - Feature and rule code is imported from `ml/` (`ml.features`, `ml.rules`). Never copy it here.
 - Decision engine: `RISK = {clean:0, stuffy:1, smell:1, dust:2, smoke:2}`; sensitive profile and pm25 > 35 → risk 2; confidence < 0.6 → cap risk at 1 and ask the user. Output `Stay | Careful | Leave` plus a reason.
-- Live state goes to Redis `dev:{id}` (hash); history to MySQL. Escalations use Redis sorted set `escalate` (score = deadline).
+- Live state goes to Redis `dev:{id}` (hash: the latest readings, `ts`, `ask_user`, and `state` = the device-state JSON); history to MySQL. Escalations use Redis sorted set `escalate` (score = deadline).
 - Every alert goes through `send_alert(channel, to, message)` in `api/app/alerts.py`. With `ALERT_MODE=console` it only logs.
 - Keep `/ingest/iotda` under 500 ms. Log the processing time of each request.
 - Config only from env vars (`.env.example`).
